@@ -22,9 +22,10 @@
 
 
 class Kubo_solver_FFT{
+protected:
   typedef  type** storageType;
   //typedef  States_buffer_sliced< State<type> >& storageType;
-private:
+
   solver_vars parameters_;
   formula sym_formula_;
   
@@ -63,7 +64,12 @@ private:
 public:
   Kubo_solver_FFT();
   Kubo_solver_FFT( solver_vars&, Device&);
-  ~Kubo_solver_FFT();
+  virtual ~Kubo_solver_FFT();
+  Kubo_solver_FFT( const Kubo_solver_FFT& ) = delete;             // owns raw buffers
+  Kubo_solver_FFT& operator=( const Kubo_solver_FFT& ) = delete;
+
+  // Length of the vectors stored in the Chebyshev buffers (split into num_parts sections).
+  virtual int stored_dim(){ return device_.parameters().SUBDIM_; };
 
   Device& device(){ return device_; };
   solver_vars& parameters(){ return parameters_; };
@@ -86,7 +92,7 @@ public:
 
   //Heavy duty
   void compute();
-  void polynomial_cycle ( storageType, Chebyshev_states&, int, bool);
+  virtual void polynomial_cycle ( storageType, Chebyshev_states&, int, bool);
 
   
   void Greenwood_FFTs( storageType, storageType, std::vector<type>&, int);

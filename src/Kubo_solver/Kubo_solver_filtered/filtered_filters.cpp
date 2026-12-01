@@ -28,7 +28,7 @@ void Kubo_solver_filtered::filter( int m, type* new_vec, type** poly_buffer, typ
     KB_window[i] = filter_.KB_window()[i];
 
   if( s != parameters_.num_parts_ - 1 )
-    size -= stored_dim() % parameters_.num_parts_;
+    size -= device_.parameters().SUBDIM_ % parameters_.num_parts_;
 
   
   
@@ -89,7 +89,7 @@ void Kubo_solver_filtered::filter_2( int m, type* new_vec, type** poly_buffer, t
     KB_window[i] = filter_.KB_window()[i];
 
   if( s != parameters_.num_parts_ - 1 )
-    size -= stored_dim() % parameters_.num_parts_;
+    size -= device_.parameters().SUBDIM_ % parameters_.num_parts_;
 
   
   
@@ -151,7 +151,7 @@ void Kubo_solver_filtered::filter_2_doubleBuffer( int m, type* new_vec, type** p
 
 
   if( s != parameters_.num_parts_ - 1 )
-    size -= stored_dim() % parameters_.num_parts_;
+    size -= device_.parameters().SUBDIM_ % parameters_.num_parts_;
   
   
   type factor = ( 2 - ( m == 0 ) ) * kernel_->term(m,M) * std::polar( 1.0,  M_PI * m * (  - 2 * k_dis + initial_disp_ ) / M_ext );

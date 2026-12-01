@@ -484,7 +484,7 @@ void Kubo_solver_filtered::accumulate_filtered_imag( int m, type* tmp, type** po
 
 
   if( s != parameters_.num_parts_ - 1 )
-    size -= stored_dim() % parameters_.num_parts_;
+    size -= device_.parameters().SUBDIM_ % parameters_.num_parts_;
   
   
   type factor = ( 2 - ( m == 0 ) ) * kernel_->term(m,M) * std::polar( 1.0,  M_PI * m * (  - 2 * k_dis + initial_disp_ ) / M_ext );
@@ -533,7 +533,7 @@ void Kubo_solver_filtered::filter_doubleBuffer_imag( int m, type* new_vec, type*
 
 
   if( s != parameters_.num_parts_ - 1 )
-    size -= stored_dim() % parameters_.num_parts_;
+    size -= device_.parameters().SUBDIM_ % parameters_.num_parts_;
   
   
   

@@ -29,7 +29,7 @@ void Kubo_solver_filtered::Greenwood_FFTs(std::complex<r_type>** bras, std::comp
 
   
   if( s != parameters_.num_parts_ - 1 )
-    size -= stored_dim() % parameters_.num_parts_;
+    size -= device_.parameters().SUBDIM_ % parameters_.num_parts_;
 
 
   

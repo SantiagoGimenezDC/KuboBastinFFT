@@ -24,7 +24,7 @@ void Kubo_solver_FFT::Kubo_sea_FFTs( storageType bras, storageType kets, std::ve
 
 
   if( s != num_parts-1)
-    size -= device_.parameters().SUBDIM_ % num_parts;
+    size -= stored_dim() % num_parts;
 
       
   type pre_factors [ nump ];      

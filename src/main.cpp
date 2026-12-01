@@ -64,8 +64,7 @@ int main(int argc, char **argv){
   }
 
   if( cfg.sim_type == "projected" ){
-    KB_filter filter( cfg.f_vars );
-    Kubo_solver_projected solver( s_vars, *device, filter );
+    Kubo_solver_projected solver( s_vars, *device );
     solver.compute();
   }
 

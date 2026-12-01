@@ -76,7 +76,7 @@ input_config read_legacy_input(const std::string& path){
   if( !Input )
     throw input_error("legacy input file '" + path + "' ended early or has a value of the wrong type");
 
-  if( cfg.sim_type == "filtered" || cfg.sim_type == "projected" ){
+  if( cfg.sim_type == "filtered" ){
     Input>>cfg.L_factor,   Input>>f_vars.decRate_;
     Input>>f_vars.energy_center_, Input>>cfg.cutoff_factor;
     Input>>f_vars.att_;

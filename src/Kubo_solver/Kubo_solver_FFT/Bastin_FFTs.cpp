@@ -33,7 +33,7 @@ void Kubo_solver_FFT::Bastin_FFTs( storageType bras, storageType kets, std::vect
 
 
   if( s != num_parts-1)
-    size -= device_.parameters().SUBDIM_ % num_parts;
+    size -= stored_dim() % num_parts;
 
       
   type pre_factors [ nump ];      

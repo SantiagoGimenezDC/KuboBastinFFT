@@ -104,7 +104,7 @@ void Kubo_solver_filtered::Bastin_FFTs_doubleBuffer(r_type E_points[], std::comp
 
 
   if( s != num_parts-1)
-    size -= stored_dim() % num_parts;
+    size -= device_.parameters().SUBDIM_ % num_parts;
 
   
   std::ofstream dataP;

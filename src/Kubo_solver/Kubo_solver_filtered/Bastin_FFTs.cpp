@@ -87,7 +87,7 @@ void Kubo_solver_filtered::Bastin_FFTs  (r_type E_points[], std::complex<r_type>
 
   
   if( s != num_parts-1)
-    size -= stored_dim() % num_parts;
+    size -= device_.parameters().SUBDIM_ % num_parts;
 
       
 

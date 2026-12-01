@@ -290,7 +290,7 @@ void read_solver(Section solver, input_config& cfg){
   spectrum.check_unused();
 
 
-  if( cfg.sim_type == "filtered" || cfg.sim_type == "projected" ){
+  if( cfg.sim_type == "filtered" ){
     Section filter = solver.sub("filter");
     f.decRate_        = filter.get_int("decimation_rate", 1);
     f.energy_center_  = filter.get_real("energy_center");

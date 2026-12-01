@@ -73,12 +73,12 @@ a    = 9.1
 b    = 0.0
 edge = 0.2
 
-# type = "projected" (Graphene_KaneMele only, with k_space = false and explicit a, b):
-#   stores only the k-window block P T_n(H) P of the filtered polynomials, where P keeps the
-#   k-points within k_range of the Dirac points. The recursion uses the full real-space H, so
-#   scattering out of the window and back is kept. Uses the same [solver.filter] parameters.
+# type = "projected" (Graphene_KaneMele only, with k_space = false): like "normal", but stores only
+#   the k-window block P T_n(H) P of the Chebyshev polynomials, where P keeps the k-points within
+#   k_range of the Dirac points. The recursion uses the full real-space H, so scattering out of the
+#   window and back is kept, while the buffer memory scales with the window.
 
-# Only for type = "filtered" or "projected"
+# Only for type = "filtered"
 [solver.filter]
 decimation_rate = 8
 energy_center   = 0.0

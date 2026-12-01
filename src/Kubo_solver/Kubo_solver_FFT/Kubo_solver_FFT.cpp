@@ -115,9 +115,9 @@ void Kubo_solver_FFT::allocate_memory(){
 
   int M        = parameters_.M_,
       DIM      = device_.parameters().DIM_,
-      SUBDIM   = device_.parameters().SUBDIM_,
+      SUBDIM   = stored_dim(),
       num_p    = parameters_.num_p_,
-      SEC_SIZE = SUBDIM / parameters_.num_parts_;
+      SEC_SIZE = SUBDIM / parameters_.num_parts_ + SUBDIM % parameters_.num_parts_;  // the last section also holds the remainder
 
   parameters_.SECTION_SIZE_ = SEC_SIZE;
 

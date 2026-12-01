@@ -23,7 +23,7 @@ void Kubo_solver_FFT::Greenwood_FFTs( storageType bras, storageType kets, std::v
 
 
   if( s != num_parts-1 )
-    size -= device_.parameters().SUBDIM_ % num_parts;
+    size -= stored_dim() % num_parts;
 
 
  
