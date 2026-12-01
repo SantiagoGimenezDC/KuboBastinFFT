@@ -29,6 +29,9 @@ class Kubo_solver_projected : public Kubo_solver_filtered{
 private:
   Graphene_KaneMele& km_;
 
+  // Random vector inside the k-window (same draws as the device's k-space mode would make).
+  void generate_window_vec( std::vector<type>& rand_k, int r );
+
   void projected_polynomial_cycle( type** poly_buffer_re, type** poly_buffer_im, type* rand_k, int s, int vel_op );
 
   // Projects a real-space vector onto the k-window, applies the second velocity for kets,
@@ -38,6 +41,9 @@ private:
 
 public:
   Kubo_solver_projected( solver_vars&, Device&, KB_filter& );
+
+  // The buffers hold window vectors, not lattice vectors.
+  int stored_dim() override { return km_.window_dim(); };
 
   void compute();
 };

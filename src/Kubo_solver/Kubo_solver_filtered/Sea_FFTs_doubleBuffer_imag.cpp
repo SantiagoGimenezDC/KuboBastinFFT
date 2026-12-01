@@ -41,7 +41,7 @@ void Kubo_solver_filtered::Sea_FFTs_doubleBuffer_imag  (r_type E_points[],
     if( i == 0 && nump == M_ext )
        E_prev = E_points[ nump - 1 ];
     else
-         E_prev = E_points[ i - 1 ];
+         E_prev = E_points[ i == 0 ? nump - 1 : i - 1 ];  // the energy grid is cyclic
     
     if( E_points[i] - E_prev < 0 )
       sign[i] = 1;
@@ -51,7 +51,7 @@ void Kubo_solver_filtered::Sea_FFTs_doubleBuffer_imag  (r_type E_points[],
 
   
   if( s != num_parts-1)
-    size -= device_.parameters().SUBDIM_ % num_parts;
+    size -= stored_dim() % num_parts;
 
       
 

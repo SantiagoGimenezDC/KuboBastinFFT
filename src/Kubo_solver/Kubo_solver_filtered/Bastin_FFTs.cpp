@@ -25,11 +25,11 @@ inline void derivate_4th_order(std::vector<type>& derivative, out_of_place_dft& 
   type jm2_v, jm1_v, j_v, jp1_v, jp2_v; 
    
   for(int j=0; j< nump;j++){ //running though all j's this way  implies a cyclic BC at num/2 and nump/2+1, which shouldnt be a problem 
-    jm2_v = series(j-2),
-    jm1_v = series(j-1),
+    jm2_v = series(cyclic_index(j-2, nump)),
+    jm1_v = series(cyclic_index(j-1, nump)),
     j_v = series(j),
-    jp1_v = series(j+1),
-    jp2_v = series(j+2);
+    jp1_v = series(cyclic_index(j+1, nump)),
+    jp2_v = series(cyclic_index(j+2, nump));
       
     if ( j == 0 ){
       jm2_v = series(nump - 2);
@@ -77,7 +77,7 @@ void Kubo_solver_filtered::Bastin_FFTs  (r_type E_points[], std::complex<r_type>
     if( i == 0 && nump == M_ext )
        E_prev = E_points[ nump - 1 ];
     else
-         E_prev = E_points[ i - 1 ];
+         E_prev = E_points[ i == 0 ? nump - 1 : i - 1 ];  // the energy grid is cyclic
     
     if( E_points[i] - E_prev < 0 )
       sign[i] = 1;
@@ -87,7 +87,7 @@ void Kubo_solver_filtered::Bastin_FFTs  (r_type E_points[], std::complex<r_type>
 
   
   if( s != num_parts-1)
-    size -= device_.parameters().SUBDIM_ % num_parts;
+    size -= stored_dim() % num_parts;
 
       
 

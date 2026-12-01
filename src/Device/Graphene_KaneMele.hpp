@@ -132,6 +132,7 @@ class Graphene_KaneMele: public Graphene{
     virtual void projector(type* );
     void project(type* );
     virtual void J (type*, type*, int);
+    void J (type*, type*, int, int);
 
     virtual void build_Hamiltonian(){};
     virtual r_type Hamiltonian_size(){
@@ -188,11 +189,20 @@ class Graphene_KaneMele: public Graphene{
 
   
     // Size of a real-space vector on the full lattice: 4 orbitals (2 sublattices x 2 spins) per cell.
-    // Note that DIM_ and SUBDIM_ hold the size of the k-window after build_Hk().
+    // DIM_ and SUBDIM_ equal this in real-space mode, and the window size in k-space mode.
     size_t lattice_dim(){ return 4 * this->parameters().W_ * this->parameters().LE_; };
+
+    // Size of a vector in the k-window (4 states per kept k-point). In k-space mode this equals
+    // DIM_ and SUBDIM_; in real-space mode those span the lattice.
+    size_t window_dim(){ return 4 * nonZeroList_.size(); };
 
     void k_vel_op( type*, type*, int );      // velocity/spin operator inside the k-window
     void lattice_Anderson_disorder();        // fills dis() for every atom of the lattice
+
+    // One disorder value per atom. The base version fills SUBDIM_ values, which in k-space mode
+    // is the window size, leaving part of the lattice without disorder.
+    using Graphene::update_dis;
+    virtual void update_dis( r_type* ){ lattice_Anderson_disorder(); };
 
     //K space
     virtual void to_kSpace(type* , const type*, int );

@@ -119,7 +119,7 @@ Graphene_KaneMele::Graphene_KaneMele(int is_k_space, r_type range, r_type stgr_s
   H_k0_bare_(0, 2) = t_standard_; //removed the - sign???
   H_k0_bare_(1, 3) = t_standard_;
   
-  H_k0_ex_ =  H_ex; // should be a This 4.0 compensates for the /4 in the PF
+  H_k0_ex_ =  H_ex + H_stgr; // on-site terms, as in H_1_ for the real-space Hamiltonian
 
   H_k0_R_1_.block(0,2,2,2) = -R_PF * sx; //Compensating for the unexplained - sign; same on both next lines.
   H_k0_R_2_.block(0,2,2,2) = R_PF * (sx - sqrt3_ * sy) / 2.0;
@@ -156,8 +156,9 @@ Graphene_KaneMele::Graphene_KaneMele(int is_k_space, r_type range, r_type stgr_s
       time_station_2 planning_time;
       planning_time.start();
 
-      fftw_plan_FORWD_= fftw_plan_dft_2d(W, Le, fft_input_, fft_output_, FFTW_FORWARD, FFTW_MEASURE),
-      fftw_plan_BACK_ = fftw_plan_dft_2d(W, Le, fft_input_, fft_output_, FFTW_BACKWARD, FFTW_MEASURE);
+      // Arrays are stored as [y][x] (index y*W + x, y < LE, x < W), so the slow dimension is LE.
+      fftw_plan_FORWD_= fftw_plan_dft_2d(Le, W, fft_input_, fft_output_, FFTW_FORWARD, FFTW_MEASURE),
+      fftw_plan_BACK_ = fftw_plan_dft_2d(Le, W, fft_input_, fft_output_, FFTW_BACKWARD, FFTW_MEASURE);
   
       planning_time.stop("       FFTW planning time:            ");
     }
@@ -226,8 +227,8 @@ void Graphene_KaneMele::build_Hk(){
   for (size_t j = 0; j < Le; j++) {
     for (size_t i = 0; i < W; i++) {
 
-      double kx = (i * b1_(0) + j * b2_(0)) / W,
-             ky = (i * b1_(1) + j * b2_(1)) / Le;
+      double kx = i * b1_(0) / W + j * b2_(0) / Le,
+             ky = i * b1_(1) / W + j * b2_(1) / Le;
 
       Eigen::Vector2d k_vec(kx, ky);
 
@@ -253,7 +254,9 @@ for (int t = 0; t < omp_get_max_threads(); ++t) {
 //================================END CHATGPT SCRIPT ================================//
 
 
-    parameters().SUBDIM_ = 4 * subdim;
+    // In k-space mode the vectors live in the k-window; in real space they span the lattice.
+    // The window size is always available as window_dim().
+    parameters().SUBDIM_ = k_space_ ? 4 * subdim : lattice_dim();
 
     H_k_cut_.resize(4, subdim*4);
     v_k_x_cut_.resize(4, subdim*4);
@@ -286,6 +289,7 @@ for (int t = 0; t < omp_get_max_threads(); ++t) {
   r_type Length = a0_ * sqrt( abs(cross_p(2)) );
 
 
+  std::cout<< "k-window:  "<<4 * subdim<<" states"<<std::endl;
   std::cout<< "SUBDIM:  "<<this->parameters().SUBDIM_<<std::endl;
   std::cout<< "DIM:  "<< this->parameters().DIM_<<std::endl;
   std::cout<< "DIS_DIM:  "<< this->parameters().DIS_DIM_<<std::endl;
@@ -295,7 +299,7 @@ for (int t = 0; t < omp_get_max_threads(); ++t) {
 
   if( this->parameters().dis_str_ != 0.0){
     eig_ket_re_.resize(this->parameters().DIS_DIM_);
-    eig_ket_re_sub_.resize(this->parameters().SUBDIM_);
+    eig_ket_re_sub_.resize(window_dim());
   }
 
 
@@ -306,7 +310,7 @@ for (int t = 0; t < omp_get_max_threads(); ++t) {
 
 
     
-  parameters().DIM_ = 4 * subdim; 
+  parameters().DIM_ = k_space_ ? 4 * subdim : lattice_dim();
 
   
 
@@ -348,8 +352,8 @@ void Graphene_KaneMele::diagonalize_kSpace(){
     for(int i=0; i<W; i++){
 
       
-      double kx = ( i * b1_(0) + j * b2_(0) ) / W,
-             ky = ( i * b1_(1) + j * b2_(1) ) / Le;
+      double kx = i * b1_(0) / W + j * b2_(0) / Le,
+             ky = i * b1_(1) / W + j * b2_(1) / Le;
       
       Eigen::Vector2d k_vec = Eigen::Vector2d(kx, ky);
     
@@ -444,7 +448,7 @@ void Graphene_KaneMele::k_vel_op_y (type* ket, type* p_ket){
 
 void Graphene_KaneMele::Hk_ket_cut (r_type a, r_type b, type* ket, type* p_ket){
 
-  size_t SUBDIM = parameters().SUBDIM_,
+  size_t SUBDIM = window_dim(),
     DIS_DIM = parameters().DIS_DIM_;
   r_type * disorder_potential = dis();
 
@@ -488,7 +492,7 @@ void Graphene_KaneMele::Hk_ket_cut (r_type a, r_type b, type* ket, type* p_ket){
 
 void Graphene_KaneMele::Hk_update_cheb_cut (type* ket, type* p_ket, type* pp_ket){
 
-  size_t SUBDIM = parameters().SUBDIM_,
+  size_t SUBDIM = window_dim(),
     DIS_DIM = parameters().DIS_DIM_;
 
   r_type a = this->a();
@@ -540,8 +544,7 @@ void Graphene_KaneMele::Hk_update_cheb_cut (type* ket, type* p_ket, type* pp_ket
 
 void Graphene_KaneMele::k_vel_op_x_cut (type* ket, type* p_ket){
 
-  size_t W = parameters().W_,
-    SUBDIM = parameters().SUBDIM_;
+  size_t SUBDIM = window_dim();
 
   Eigen::Map<Eigen::VectorXcd> eig_ket(ket,SUBDIM),
     eig_p_ket(p_ket, SUBDIM);
@@ -560,7 +563,7 @@ void Graphene_KaneMele::k_vel_op_x_cut (type* ket, type* p_ket){
 
 void Graphene_KaneMele::k_vel_op_y_cut(type* ket, type* p_ket){
 
-  size_t SUBDIM = parameters().SUBDIM_;
+  size_t SUBDIM = window_dim();
 
   Eigen::Map<Eigen::VectorXcd> eig_ket(ket,SUBDIM),
     eig_p_ket(p_ket, SUBDIM);
@@ -583,8 +586,8 @@ Eigen::Matrix4cd Graphene_KaneMele::Hk_single(Eigen::Vector2d k) {
     size_t Le = parameters().LE_;
     
     // Components of k-vector
-    double kx = ( k(0) * b1_(0) + k(1) * b2_(0) ) / W,
-           ky = ( k(0) * b1_(1) + k(1) * b2_(1) ) / Le;
+    double kx = k(0) * b1_(0) / W + k(1) * b2_(0) / Le,
+           ky = k(0) * b1_(1) / W + k(1) * b2_(1) / Le;
 
     // Nearest-neighbor hopping phase factors
     std::complex<double> gamma1 = exp( I * ( kx * d1_(0) + ky * d1_(1) ) );
@@ -631,8 +634,8 @@ Eigen::MatrixXcd Graphene_KaneMele::vk_single(Eigen::Vector2d k) {
     size_t Le = parameters().LE_;
     
     // Components of k-vector
-    double kx = ( k(0) * b1_(0) + k(1) * b2_(0) ) / W,
-           ky = ( k(0) * b1_(1) + k(1) * b2_(1) ) / Le;
+    double kx = k(0) * b1_(0) / W + k(1) * b2_(0) / Le,
+           ky = k(0) * b1_(1) / W + k(1) * b2_(1) / Le;
 
     // Nearest-neighbor hopping phase factors
     std::complex<double> gamma1 = exp( I * ( kx * d1_(0) + ky * d1_(1) ) );
@@ -694,8 +697,15 @@ Eigen::MatrixXcd Graphene_KaneMele::vk_single(Eigen::Vector2d k) {
 
 
 void Graphene_KaneMele::J (type* ket, type* p_ket, int dir){
+  J( ket, p_ket, dir, this->parameters().SUBDIM_ );
+}
 
-  int SUBDIM = this->parameters().SUBDIM_;
+
+// Spin operator (sx, sy, sz for dir 0, 1, 2) on each site; size is the vector length.
+// It acts the same way on real-space and window vectors (4 orbitals per site or k-point).
+void Graphene_KaneMele::J (type* ket, type* p_ket, int dir, int size){
+
+  int SUBDIM = size;
   
 
   
@@ -787,40 +797,12 @@ void Graphene_KaneMele::traceover(type* traced, type* full_vec, int s, int num_r
 
 
  
-//This is for comparing to the full real space method.
-void Graphene_KaneMele::rearrange_initial_vec(type* r_vec){
-
-  if(!k_space_)
-    return;
-
-  
-  
-  size_t subDim = this->parameters().SUBDIM_,
-         dis_dim = this->parameters().DIS_DIM_,
-         W   = this->parameters().W_;
-  
- 
-  Eigen::Map<Eigen::VectorXcd> eig_r_vec(r_vec,dis_dim);
-  
-  Eigen::VectorXcd eig_rearranged__r_vec = Eigen::VectorXcd::Zero(subDim);
-
-  
-
-#pragma omp parallel for  
-  for (size_t i = 0; i < nonZeroList_.size(); i++ ) {
-    const auto& vec = nonZeroList_[i]; 
-    size_t i2 = vec(0);
-    size_t j2 = vec(1);
-
-
-    for(size_t j = 0; j < 4; j++)
-      eig_rearranged__r_vec[ i*4 + j ] = r_vec[ ( i2 + j2 * W ) * 4 + j ];
-
-  }
-
-  
-  eig_r_vec = eig_rearranged__r_vec;
-};
+// The random vector is drawn directly inside the k-window (the generator fills SUBDIM_ entries,
+// which is the window size in k-space mode), so nothing needs to be rearranged.
+// The previous version gathered entries at full-lattice positions from a window-sized vector,
+// reading past its end whenever k_range did not cover the whole zone. For a full window it was
+// the identity, since nonZeroList_ is in row-major order.
+void Graphene_KaneMele::rearrange_initial_vec(type*){}
 
 
 
@@ -1054,7 +1036,7 @@ void Graphene_KaneMele::to_kSpace(type ket[], const type p_ket[], int dir) {
       for (size_t y = 0; y < LE; y++) {
           for (size_t x = 0; x < W; x++) {
 	    if( ( i == 2 || i == 3 ) && dir == 1 ){
-	      double ky = ( x * b1_(1) + y * b2_(1) ) / double(LE);
+	      double ky = x * b1_(1) / double(W) + y * b2_(1) / double(LE);
 	      type phase = std::exp(std::complex<double>(0, -a0_ * ky ) );
 
 	      fft_input_[y * W + x][0] = ( p_ket[ ( y * W + x ) * num_subvectors + i] * phase ).real(); 
@@ -1077,7 +1059,7 @@ void Graphene_KaneMele::to_kSpace(type ket[], const type p_ket[], int dir) {
       for (size_t x = 0; x < W ; x++) {
 	std::complex<double> res = std::complex<double> (fft_output_[y * W + x][0], fft_output_[y * W + x][1]);
 	if( ( i == 2 || i == 3 ) && dir == -1 ){
-	  double ky = ( y * b1_(1) + x * b2_(1) ) / double(LE);
+	  double ky = x * b1_(1) / double(W) + y * b2_(1) / double(LE);
 	  type phase = std::exp(std::complex<double>(0, -a0_ * ky ) );
 
 	  
@@ -1095,7 +1077,7 @@ void Graphene_KaneMele::to_rSpace_pruned(type ket[], const type p_ket[]) {
   size_t num_subvectors = 4;
   size_t W = this->parameters().W_,
     LE = this->parameters().LE_,
-    SUBDIM = this->parameters().SUBDIM_;
+    SUBDIM = window_dim();
   
   double norm = std::sqrt( double(W) * double(LE));
 
@@ -1117,7 +1099,7 @@ void Graphene_KaneMele::to_rSpace_pruned(type ket[], const type p_ket[]) {
       size_t ky = vec(1);
 
       if( ( i == 2 || i == 3 ) ){
-	double k_phase = ( kx * b1_(1) + ky * b2_(1) ) / double(LE);
+	double k_phase = kx * b1_(1) / double(W) + ky * b2_(1) / double(LE);
 	type phase = std::exp(std::complex<double>(0, -a0_ * k_phase ) );
 
 
@@ -1154,7 +1136,7 @@ void Graphene_KaneMele::to_kSpace_pruned(type ket[], const type p_ket[]) {
   size_t num_subvectors = 4;
   size_t W = this->parameters().W_,
     LE = this->parameters().LE_,
-    SUBDIM = this->parameters().SUBDIM_;
+    SUBDIM = window_dim();
   
   double norm = std::sqrt( double(W) * double(LE));
 
@@ -1183,7 +1165,7 @@ void Graphene_KaneMele::to_kSpace_pruned(type ket[], const type p_ket[]) {
 
       std::complex<double> res = std::complex<double> (fft_output_[ky * W + kx][0], fft_output_[ky * W + kx][1]);
       if( ( i == 2 || i == 3 )  ){
-	  double k_phase = ( ky * b1_(1) + kx * b2_(1) ) / double(LE);
+	  double k_phase = kx * b1_(1) / double(W) + ky * b2_(1) / double(LE);
 	  type phase = std::exp(std::complex<double>(0, -a0_ * k_phase ) );
 
 	  res *= conj(phase);
@@ -1674,11 +1656,11 @@ void Graphene_KaneMele::k_vel_op(type* ket, type* p_ket, int dir){
     k_vel_op_y_cut( ket, p_ket );
 
   if( dir == 2 || dir == 3 || dir == 4 )
-    this->J( ket, p_ket, dir - 2 );
+    this->J( ket, p_ket, dir - 2, window_dim() );
 
   if( dir == 5 ){
-    std::vector<type> tmp( this->parameters().SUBDIM_ );
-    this->J( tmp.data(), p_ket, 2 );
+    std::vector<type> tmp( window_dim() );
+    this->J( tmp.data(), p_ket, 2, window_dim() );
     k_vel_op_y_cut( ket, tmp.data() );
   }
 }

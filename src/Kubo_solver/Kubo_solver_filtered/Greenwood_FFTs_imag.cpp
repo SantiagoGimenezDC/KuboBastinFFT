@@ -22,7 +22,7 @@ void Kubo_solver_filtered::Greenwood_FFTs_imag(std::complex<r_type>** bras_re, s
 
 
   if( s != parameters_.num_parts_ -1)
-    size -= device_.parameters().SUBDIM_ % parameters_.num_parts_;
+    size -= stored_dim() % parameters_.num_parts_;
 
 
   const std::complex<double> im(0,1);  

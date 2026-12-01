@@ -45,7 +45,7 @@ void Kubo_solver_projected::compute(){
 
   //--------------------Catch all necessary parameters--------------------//
   const size_t FULL_DIM = km_.lattice_dim();             // real-space recursion vectors
-  const int    SUBDIM   = km_.parameters().SUBDIM_;      // k-window: stored, filtered vectors
+  const int    SUBDIM   = int(km_.window_dim());      // k-window: stored, filtered vectors
 
   int num_parts = parameters_.num_parts_,
       SEC_SIZE  = SUBDIM / num_parts + SUBDIM % num_parts;
@@ -121,7 +121,7 @@ void Kubo_solver_projected::compute(){
 
       std::cout<<std::endl<< std::to_string( ( d - 1 ) * R + r ) + "/" + std::to_string( D * R ) + "-Vector/disorder realization;"<<std::endl;
 
-      vec_base_->generate_vec_im( rand_k.data(), r );   // fills the SUBDIM_ entries of the k-window
+      generate_window_vec( rand_k, r );
 
       std::fill( r_data.begin(), r_data.end(), type(0.0) );
 
@@ -196,13 +196,28 @@ void Kubo_solver_projected::compute(){
 
 
 
+// The vector generators size their output from the device's DIM_/SUBDIM_, which in real-space
+// mode span the lattice. Run them with the window size instead, then restore the device sizes.
+void Kubo_solver_projected::generate_window_vec( std::vector<type>& rand_k, int r ){
+
+  device_vars& dv = km_.parameters();
+  const size_t dim = dv.DIM_, subdim = dv.SUBDIM_;
+
+  dv.DIM_ = dv.SUBDIM_ = km_.window_dim();
+  vec_base_->generate_vec_im( rand_k.data(), r );
+  dv.DIM_ = dim;
+  dv.SUBDIM_ = subdim;
+}
+
+
+
 // Chebyshev recursion with the full real-space Hamiltonian, starting from a vector inside the k-window.
 // vel_op = 0 (bras):  stores  - P T_n(H) P r
 // vel_op = 1 (kets):  stores  v2 P T_n(H) P v1 r      (v1, v2 act inside the window)
 void Kubo_solver_projected::projected_polynomial_cycle( type** poly_buffer_re, type** poly_buffer_im, type* rand_k, int s, int vel_op ){
 
   const int    M        = parameters_.M_,
-               SUBDIM   = km_.parameters().SUBDIM_;
+               SUBDIM   = int(km_.window_dim());
   const size_t FULL_DIM = km_.lattice_dim();
 
   std::vector<type> vec( FULL_DIM ), p_vec( FULL_DIM ), pp_vec( FULL_DIM ),
@@ -238,7 +253,7 @@ void Kubo_solver_projected::projected_polynomial_cycle( type** poly_buffer_re, t
 void Kubo_solver_projected::store_moment( int m, const type* real_vec, std::vector<type>& k_vec, std::vector<type>& k_vel, std::vector<type>& tmp,
 					  type** poly_buffer_re, type** poly_buffer_im, int s, int vel_op ){
 
-  const int SUBDIM    = km_.parameters().SUBDIM_,
+  const int SUBDIM    = int(km_.window_dim()),
             num_parts = parameters_.num_parts_,
             sec_size  = SUBDIM / num_parts,
             length    = sec_size + ( s == num_parts - 1 ? SUBDIM % num_parts : 0 );

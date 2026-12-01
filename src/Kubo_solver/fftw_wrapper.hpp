@@ -1,3 +1,4 @@
+#pragma once
 #include<iostream>
 #include<cmath>
 #include<omp.h>
@@ -7,6 +8,9 @@
 
 
 #include "../static_vars.hpp"
+
+// Index j wrapped into [0, n): the FFT series are cyclic over the n energy points.
+inline int cyclic_index( int j, int n ){ return ( ( j % n ) + n ) % n; }
 
 enum fft_direction{
   BACKWARD = FFTW_BACKWARD,

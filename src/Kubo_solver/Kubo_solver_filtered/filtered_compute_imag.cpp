@@ -249,15 +249,8 @@ void Kubo_solver_filtered::compute_imag(){
   for(int d = 1; d <= D; d++){
 
     
-    int subdim = device_.parameters().SUBDIM_; //Jesus stop all this hacking plz
-    if(dynamic_cast<Graphene_KaneMele*>(&device_) )
-    device_.parameters().SUBDIM_=device_.parameters().DIM_;
-        
     //device_.Anderson_disorder(dis_vec);
-    device_.update_dis( dmp_op);
-   
-    if(dynamic_cast<Graphene_KaneMele*>(&device_) ) //god forbid
-     device_.parameters().SUBDIM_=subdim;
+    device_.update_dis( dmp_op);   // Graphene_KaneMele fills one value per atom of the lattice
 
 
 
@@ -274,16 +267,8 @@ void Kubo_solver_filtered::compute_imag(){
       std::cout<<std::endl<< std::to_string( ( d - 1 ) * R + r)+"/"+std::to_string( D * R )+"-Vector/disorder realization;"<<std::endl;
        
 
-      //--------------------------------All hacks sesh------------------------------//
-      int subdim = device_.parameters().SUBDIM_; //Jesus stop all this hacking plz
-      if(dynamic_cast<Graphene_KaneMele*>(&device_) )
-        device_.parameters().SUBDIM_ = device_.parameters().DIM_;
-      
        vec_base_->generate_vec_im( rand_vec, r);       
        device_.rearrange_initial_vec(rand_vec); //very hacky
-
-      if(dynamic_cast<Graphene_KaneMele*>(&device_) ) //god forbid
-        device_.parameters().SUBDIM_ = subdim;
        
 
       
@@ -498,7 +483,7 @@ void Kubo_solver_filtered::accumulate_filtered_imag( int m, type* tmp, type** po
 
 
   if( s != parameters_.num_parts_ - 1 )
-    size -= device_.parameters().SUBDIM_ % parameters_.num_parts_;
+    size -= stored_dim() % parameters_.num_parts_;
   
   
   type factor = ( 2 - ( m == 0 ) ) * kernel_->term(m,M) * std::polar( 1.0,  M_PI * m * (  - 2 * k_dis + initial_disp_ ) / M_ext );
@@ -547,7 +532,7 @@ void Kubo_solver_filtered::filter_doubleBuffer_imag( int m, type* new_vec, type*
 
 
   if( s != parameters_.num_parts_ - 1 )
-    size -= device_.parameters().SUBDIM_ % parameters_.num_parts_;
+    size -= stored_dim() % parameters_.num_parts_;
   
   
   

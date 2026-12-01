@@ -46,6 +46,9 @@ public:
   
   solver_vars& parameters(){return parameters_;};
 
+  // Length of the vectors stored in the filtered buffers (split into num_parts sections).
+  virtual int stored_dim(){ return device_.parameters().SUBDIM_; };
+
   
   void interpolated_integration(const r_type* , const r_type* , r_type* );
   

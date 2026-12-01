@@ -15,11 +15,11 @@ inline void derivate_4th_order_imag(std::vector<type>& derivative, out_of_place_
   type jm2_v, jm1_v, j_v, jp1_v, jp2_v; 
    
   for(int j=0; j< nump;j++){ //running through all j's this way  implies a cyclic BC at num/2 and nump/2+1, which shouldnt be a problem 
-    jm2_v = series(j-2),
-    jm1_v = series(j-1),
+    jm2_v = series(cyclic_index(j-2, nump)),
+    jm1_v = series(cyclic_index(j-1, nump)),
     j_v = series(j),
-    jp1_v = series(j+1),
-    jp2_v = series(j+2);
+    jp1_v = series(cyclic_index(j+1, nump)),
+    jp2_v = series(cyclic_index(j+2, nump));
       
     if ( j == 0 ){
       jm2_v = series(nump - 2);
@@ -46,15 +46,15 @@ inline void derivate_8th_order_imag(std::vector<type>& derivative, out_of_place_
     type jm4_v, jm3_v, jm2_v, jm1_v, j_v, jp1_v, jp2_v, jp3_v, jp4_v; 
 
     for(int j = 0; j < nump; j++) { 
-        jm4_v = series(j-4);
-        jm3_v = series(j-3);
-        jm2_v = series(j-2);
-        jm1_v = series(j-1);
+        jm4_v = series(cyclic_index(j-4, nump));
+        jm3_v = series(cyclic_index(j-3, nump));
+        jm2_v = series(cyclic_index(j-2, nump));
+        jm1_v = series(cyclic_index(j-1, nump));
         j_v = series(j);
-        jp1_v = series(j+1);
-        jp2_v = series(j+2);
-        jp3_v = series(j+3);
-        jp4_v = series(j+4);
+        jp1_v = series(cyclic_index(j+1, nump));
+        jp2_v = series(cyclic_index(j+2, nump));
+        jp3_v = series(cyclic_index(j+3, nump));
+        jp4_v = series(cyclic_index(j+4, nump));
         
         if (j == 0) {
             jm4_v = series(nump - 4);
@@ -125,7 +125,7 @@ void Kubo_solver_filtered::Bastin_FFTs_imag  (r_type E_points[], std::complex<r_
     if( i == 0 && nump == M_ext )
        E_prev = E_points[ nump - 1 ];
     else
-         E_prev = E_points[ i - 1 ];
+         E_prev = E_points[ i == 0 ? nump - 1 : i - 1 ];  // the energy grid is cyclic
     
     if( E_points[i] - E_prev < 0 )
       sign[i] = 1;
@@ -135,7 +135,7 @@ void Kubo_solver_filtered::Bastin_FFTs_imag  (r_type E_points[], std::complex<r_
 
   
   if( s != num_parts-1)
-    size -= device_.parameters().SUBDIM_ % num_parts;
+    size -= stored_dim() % num_parts;
 
       
 
