@@ -49,7 +49,7 @@ haldane   = 0.0
 
 # ---------------------------------------------------------------------------
 [solver]
-type     = "filtered"     # DOS | normal | traditional | filtered | projected
+type     = "filtered"     # DOS | normal | traditional | filtered | projected | projected_DOS
 equation = "SEA"          # GREENWOOD | BASTIN | SEA   (not needed for DOS)
 
 M = 6000                  # number of Chebyshev moments
@@ -77,6 +77,8 @@ edge = 0.2
 #   the k-window block P T_n(H) P of the Chebyshev polynomials, where P keeps the k-points within
 #   k_range of the Dirac points. The recursion uses the full real-space H, so scattering out of the
 #   window and back is kept, while the buffer memory scales with the window.
+# type = "projected_DOS" (same requirements): DOS from mu_n = <r| P T_n(H) P |r>. Compare with
+#   type = "DOS" and k_space = true, which expands T_n(P H P) from the same P r for the same seed.
 
 # Only for type = "filtered"
 [solver.filter]

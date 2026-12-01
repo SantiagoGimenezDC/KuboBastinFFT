@@ -11,6 +11,7 @@
 #include "Kubo_solver/Kubo_solver_filtered/Kubo_solver_filtered.hpp"
 #include "Kubo_solver/Kubo_solver_traditional/Kubo_solver_traditional.hpp"
 #include "Kubo_solver/Kubo_solver_projected/Kubo_solver_projected.hpp"
+#include "KPM_base/KPM_DOS_projected.hpp"
 
 
 int main(int argc, char **argv){
@@ -60,6 +61,11 @@ int main(int argc, char **argv){
   if( cfg.sim_type == "filtered" ){
     KB_filter filter( cfg.f_vars );
     Kubo_solver_filtered solver( s_vars, *device, filter );
+    solver.compute();
+  }
+
+  if( cfg.sim_type == "projected_DOS" ){
+    KPM_DOS_projected solver( s_vars, *device );
     solver.compute();
   }
 

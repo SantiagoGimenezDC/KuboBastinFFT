@@ -165,7 +165,7 @@ public:
 
 
 
-const std::vector<std::string> sim_types  = { "DOS", "normal", "traditional", "filtered", "projected" };
+const std::vector<std::string> sim_types  = { "DOS", "normal", "traditional", "filtered", "projected", "projected_DOS" };
 const std::vector<std::string> equations  = { "GREENWOOD", "BASTIN", "SEA" };   // order matches enum formula
 const std::vector<std::string> caps       = { "Mandelshtam", "Effective_Contact" };   // order matches cap_choice_
 const std::vector<std::string> kernels    = { "None", "Jackson" };                    // order matches kernel_choice_
@@ -246,7 +246,7 @@ void read_solver(Section solver, input_config& cfg){
   filter_vars& f = cfg.f_vars;
 
   cfg.sim_type = sim_types[ solver.get_choice("type", sim_types) ];
-  bool is_DOS  = ( cfg.sim_type == "DOS" );
+  bool is_DOS  = ( cfg.sim_type == "DOS" || cfg.sim_type == "projected_DOS" );
 
   if( !is_DOS || solver.has("equation") )
     s.sim_equation_ = formula( solver.get_choice("equation", equations) );
