@@ -1,4 +1,5 @@
 #include "Graphene_KaneMele.hpp"
+#include <vector>
 #include<fstream>
 #include <eigen3/Eigen/Eigenvalues>
 #include<fftw3.h>
@@ -1205,7 +1206,7 @@ void Graphene_KaneMele::Hr_ket (r_type a, r_type b, type* ket, type* p_ket){
 
   size_t Le = this->parameters().LE_,
     W  = this->parameters().W_,
-    Dim = this->parameters().DIM_;
+    Dim = this->lattice_dim();
 
   
   r_type b_a = b/a;
@@ -1264,7 +1265,7 @@ void Graphene_KaneMele::Hr_ket (r_type a, r_type b, type* ket, type* p_ket){
 
  if( this->parameters().dis_str_ != 0.0 ){
   #pragma omp parallel for
-  for(size_t i = 0; i < this->parameters().DIM_/2; i++){
+  for(size_t i = 0; i < Dim/2; i++){
     eig_ket[2*i]   += disorder_potential[i] * eig_p_ket[2*i] / a;
     eig_ket[2*i+1] += disorder_potential[i] * eig_p_ket[2*i+1] / a;
   }
@@ -1280,7 +1281,7 @@ void Graphene_KaneMele::Hr_ket (r_type a, r_type b, type* ket, type* p_ket){
 void Graphene_KaneMele::Hr_update_cheb ( type ket[], type p_ket[], type pp_ket[]){
   size_t Le = this->parameters().LE_,
     W  = this->parameters().W_,
-    Dim = this->parameters().DIM_;
+    Dim = this->lattice_dim();
 
 
   r_type a = this->a(),
@@ -1360,7 +1361,7 @@ void Graphene_KaneMele::Hr_update_cheb ( type ket[], type p_ket[], type pp_ket[]
  
  if( this->parameters().dis_str_ != 0.0 ){
   #pragma omp parallel for
- for(size_t i = 0; i < this->parameters().DIM_/2; i++){
+ for(size_t i = 0; i < Dim/2; i++){
     eig_ket[2*i] += 2.0 * disorder_potential[i] * eig_p_ket[2*i] / a;
     eig_ket[2*i+1] += 2.0 * disorder_potential[i] * eig_p_ket[2*i+1] / a;
  }
@@ -1379,7 +1380,7 @@ void Graphene_KaneMele::Hr_update_cheb ( type ket[], type p_ket[], type pp_ket[]
 void Graphene_KaneMele::update_cheb_filtered ( type ket[], type p_ket[], type pp_ket[], type disp_factor){
   size_t Le = this->parameters().LE_,
     W  = this->parameters().W_,
-    Dim = this->parameters().DIM_;
+    Dim = this->lattice_dim();
 
 
   r_type a = this->a(),
@@ -1467,7 +1468,7 @@ void Graphene_KaneMele::vel_op_y (type* ket, type* p_ket){
 
   size_t Le = this->parameters().LE_,
     W  = this->parameters().W_,
-    Dim = this->parameters().DIM_;
+    Dim = this->lattice_dim();
   
 
   Eigen::Matrix4cd H_KM, H_1, H_2, H_3, H_4;
@@ -1560,7 +1561,7 @@ void Graphene_KaneMele::vel_op_x (type* ket, type* p_ket){
 
   size_t Le = this->parameters().LE_,
     W  = this->parameters().W_,
-    Dim = this->parameters().DIM_;
+    Dim = this->lattice_dim();
 
   
   Eigen::Vector3d
@@ -1658,3 +1659,39 @@ void Graphene_KaneMele::vel_op_x (type* ket, type* p_ket){
 
 
 
+
+
+
+
+// Velocity (or spin) operator applied inside the k-window, whatever k_space_ is set to.
+// The velocity is k-diagonal, so it maps the window onto itself.
+void Graphene_KaneMele::k_vel_op(type* ket, type* p_ket, int dir){
+
+  if( dir == 0 )
+    k_vel_op_x_cut( ket, p_ket );
+
+  if( dir == 1 )
+    k_vel_op_y_cut( ket, p_ket );
+
+  if( dir == 2 || dir == 3 || dir == 4 )
+    this->J( ket, p_ket, dir - 2 );
+
+  if( dir == 5 ){
+    std::vector<type> tmp( this->parameters().SUBDIM_ );
+    this->J( tmp.data(), p_ket, 2 );
+    k_vel_op_y_cut( ket, tmp.data() );
+  }
+}
+
+
+
+// Anderson disorder on every atom of the lattice: one value per (cell, sublattice), shared by both spins.
+void Graphene_KaneMele::lattice_Anderson_disorder(){
+
+  const size_t num_atoms = lattice_dim() / 2;
+  const r_type str = this->parameters().dis_str_;
+  r_type* dis_vec  = this->dis();
+
+  for( size_t i = 0; i < num_atoms; i++ )
+    dis_vec[i] = str * this->rng().get() - str / 2;
+}

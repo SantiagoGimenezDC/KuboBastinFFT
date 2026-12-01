@@ -10,6 +10,7 @@
 #include "Kubo_solver/Kubo_solver_FFT/Kubo_solver_FFT.hpp"
 #include "Kubo_solver/Kubo_solver_filtered/Kubo_solver_filtered.hpp"
 #include "Kubo_solver/Kubo_solver_traditional/Kubo_solver_traditional.hpp"
+#include "Kubo_solver/Kubo_solver_projected/Kubo_solver_projected.hpp"
 
 
 int main(int argc, char **argv){
@@ -59,6 +60,12 @@ int main(int argc, char **argv){
   if( cfg.sim_type == "filtered" ){
     KB_filter filter( cfg.f_vars );
     Kubo_solver_filtered solver( s_vars, *device, filter );
+    solver.compute();
+  }
+
+  if( cfg.sim_type == "projected" ){
+    KB_filter filter( cfg.f_vars );
+    Kubo_solver_projected solver( s_vars, *device, filter );
     solver.compute();
   }
 

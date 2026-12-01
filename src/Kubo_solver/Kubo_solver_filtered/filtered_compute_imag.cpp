@@ -462,14 +462,30 @@ void Kubo_solver_filtered::compute_imag(){
 
 void Kubo_solver_filtered::filter_imag( int m, type* new_vec, type** poly_buffer_re, type** poly_buffer_im, type* tmp, type* tmp_velOp, int s, int vel_op ){
 
-  
+  int num_parts = parameters_.num_parts_;
+
+  if( vel_op == 1 ){
+    device_.vel_op( tmp_velOp, new_vec, parameters_.vel_dir_2_ );
+    device_.traceover(tmp, tmp_velOp, s, num_parts);
+  }
+  else
+    device_.traceover(tmp, new_vec, s, num_parts);
+
+  accumulate_filtered_imag( m, tmp, poly_buffer_re, poly_buffer_im, s );
+};
+
+
+
+// Adds the contribution of Chebyshev moment m (section s of the vector, already in tmp)
+// to every decimated energy point within the filter window.
+void Kubo_solver_filtered::accumulate_filtered_imag( int m, type* tmp, type** poly_buffer_re, type** poly_buffer_im, int s ){
+
   int M         = parameters_.M_,
       M_ext     = filter_.parameters().M_ext_,
-      num_parts = parameters_.num_parts_,
       SEC_SIZE  = parameters_.SECTION_SIZE_ ,
       size = SEC_SIZE;
 
-  std::vector<int> list = filter_.decimated_list();
+  const std::vector<int>& list = filter_.decimated_list();
   int M_dec = list.size();
   
   bool cyclic = true;
@@ -478,28 +494,14 @@ void Kubo_solver_filtered::filter_imag( int m, type* new_vec, type** poly_buffer
       L         = filter_.parameters().L_,
       Np        = (L-1)/2;
 
-  
-  r_type KB_window[L];
- 
-  for(int i=0; i < L; i++)
-    KB_window[i] = filter_.KB_window()[i];
+  const r_type* KB_window = filter_.KB_window();
 
 
   if( s != parameters_.num_parts_ - 1 )
     size -= device_.parameters().SUBDIM_ % parameters_.num_parts_;
   
   
-  
   type factor = ( 2 - ( m == 0 ) ) * kernel_->term(m,M) * std::polar( 1.0,  M_PI * m * (  - 2 * k_dis + initial_disp_ ) / M_ext );
-
-  
-  if( vel_op == 1 ){
-    device_.vel_op( tmp_velOp, new_vec, parameters_.vel_dir_2_ );
-    device_.traceover(tmp, tmp_velOp, s, num_parts);
-  }
-  else
-    device_.traceover(tmp, new_vec, s, num_parts);
-
 
       
   for(int i = 0; i < M_dec; i++ ){

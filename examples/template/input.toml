@@ -49,7 +49,7 @@ haldane   = 0.0
 
 # ---------------------------------------------------------------------------
 [solver]
-type     = "filtered"     # DOS | normal | traditional | filtered
+type     = "filtered"     # DOS | normal | traditional | filtered | projected
 equation = "SEA"          # GREENWOOD | BASTIN | SEA   (not needed for DOS)
 
 M = 6000                  # number of Chebyshev moments
@@ -73,7 +73,12 @@ a    = 9.1
 b    = 0.0
 edge = 0.2
 
-# Only for type = "filtered"
+# type = "projected" (Graphene_KaneMele only, with k_space = false and explicit a, b):
+#   stores only the k-window block P T_n(H) P of the filtered polynomials, where P keeps the
+#   k-points within k_range of the Dirac points. The recursion uses the full real-space H, so
+#   scattering out of the window and back is kept. Uses the same [solver.filter] parameters.
+
+# Only for type = "filtered" or "projected"
 [solver.filter]
 decimation_rate = 8
 energy_center   = 0.0

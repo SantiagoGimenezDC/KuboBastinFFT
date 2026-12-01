@@ -165,7 +165,7 @@ public:
 
 
 
-const std::vector<std::string> sim_types  = { "DOS", "normal", "traditional", "filtered" };
+const std::vector<std::string> sim_types  = { "DOS", "normal", "traditional", "filtered", "projected" };
 const std::vector<std::string> equations  = { "GREENWOOD", "BASTIN", "SEA" };   // order matches enum formula
 const std::vector<std::string> caps       = { "Mandelshtam", "Effective_Contact" };   // order matches cap_choice_
 const std::vector<std::string> kernels    = { "None", "Jackson" };                    // order matches kernel_choice_
@@ -290,7 +290,7 @@ void read_solver(Section solver, input_config& cfg){
   spectrum.check_unused();
 
 
-  if( cfg.sim_type == "filtered" ){
+  if( cfg.sim_type == "filtered" || cfg.sim_type == "projected" ){
     Section filter = solver.sub("filter");
     f.decRate_        = filter.get_int("decimation_rate", 1);
     f.energy_center_  = filter.get_real("energy_center");

@@ -56,7 +56,16 @@ void finalize_input(input_config& cfg){
   s.SECTION_SIZE_ = d.SUBDIM_ / s.num_parts_;
 
 
-  if( cfg.sim_type == "filtered" ){
+  if( cfg.sim_type == "projected" ){
+    if( cfg.device_type != "Graphene_KaneMele" )
+      throw input_error("solver type 'projected' only works with device type 'Graphene_KaneMele' (got '" + cfg.device_type + "')");
+    if( cfg.m_vars.k_space_ )
+      throw input_error("solver type 'projected' runs the recursion in real space and uses k_range only as the projector window; set device.k_space = false");
+    if( s.a_ == -1.0 )
+      throw input_error("solver type 'projected' needs explicit spectral bounds: set both a and b in [solver.spectrum]");
+  }
+
+  if( cfg.sim_type == "filtered" || cfg.sim_type == "projected" ){
     f.M_     = s.M_;
     f.M_ext_ = cfg.nump_factor * f.M_;
 

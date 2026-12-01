@@ -187,6 +187,13 @@ class Graphene_KaneMele: public Graphene{
 
 
   
+    // Size of a real-space vector on the full lattice: 4 orbitals (2 sublattices x 2 spins) per cell.
+    // Note that DIM_ and SUBDIM_ hold the size of the k-window after build_Hk().
+    size_t lattice_dim(){ return 4 * this->parameters().W_ * this->parameters().LE_; };
+
+    void k_vel_op( type*, type*, int );      // velocity/spin operator inside the k-window
+    void lattice_Anderson_disorder();        // fills dis() for every atom of the lattice
+
     //K space
     virtual void to_kSpace(type* , const type*, int );
     void to_rSpace_pruned(type*, const type*);  

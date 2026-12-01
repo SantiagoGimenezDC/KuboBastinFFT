@@ -25,7 +25,7 @@ struct solver_vars{
 
 
 class Kubo_solver_filtered{
-private:
+protected:
   solver_vars parameters_;
   Device&  device_;
   KB_filter& filter_;
@@ -38,7 +38,9 @@ private:
   const double initial_disp_ = 0.5;
   
 public:
-  ~Kubo_solver_filtered(){delete kernel_, delete cap_, delete vec_base_;};
+  virtual ~Kubo_solver_filtered(){delete kernel_, delete cap_, delete vec_base_;};
+  Kubo_solver_filtered( const Kubo_solver_filtered& ) = delete;             // owns kernel_, cap_, vec_base_
+  Kubo_solver_filtered& operator=( const Kubo_solver_filtered& ) = delete;
   Kubo_solver_filtered();
   Kubo_solver_filtered( solver_vars&, Device&, KB_filter&);
   
@@ -89,6 +91,7 @@ public:
   void compute_imag();
   
   void filter_imag( int, type*, type**, type**, type*, type*, int, int);
+  void accumulate_filtered_imag( int, type*, type**, type**, int );
   void filter_doubleBuffer_imag( int, type*, type**, type**, type**, type**, type*, type*, int, int);
 
   void filtered_polynomial_cycle_OTF_imag( type** , type** ,  type*, int , int );  
