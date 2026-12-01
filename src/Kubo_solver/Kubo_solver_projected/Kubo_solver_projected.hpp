@@ -14,7 +14,7 @@
   Unlike the device's k_space mode, which iterates the truncated Hamiltonian P H P, the recursion
   here uses the full real-space Hamiltonian H, disorder included:
 
-      |r_P>      = P |r>                      random vector inside the window
+      |r_P>      = P |r>                      random vector drawn on the real-space lattice, projected
       |phi_n>    = T_n(H) |r_P>               full real-space recursion (scattering out of the window and back is kept)
       stored_n   = P |phi_n>                  only the window block is filtered and stored
 
@@ -29,7 +29,7 @@ class Kubo_solver_projected : public Kubo_solver_filtered{
 private:
   Graphene_KaneMele& km_;
 
-  // Random vector inside the k-window (same draws as the device's k-space mode would make).
+  // Random vector drawn in real space on the whole lattice and projected onto the k-window.
   void generate_window_vec( std::vector<type>& rand_k, int r );
 
   void projected_polynomial_cycle( type** poly_buffer_re, type** poly_buffer_im, type* rand_k, int s, int vel_op );

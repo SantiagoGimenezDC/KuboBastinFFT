@@ -1,3 +1,4 @@
+#include <algorithm>
 #include<iostream>
 #include<fstream>
 #include<string>
@@ -114,7 +115,7 @@ void Kubo_solver_traditional::allocate_memory(){
   p_vec_2_    = new type [ DIM ];
   pp_vec_2_   = new type [ DIM ];
   
-  rand_vec_ = new type [ DIM ];
+  rand_vec_ = new type [ std::max<size_t>( DIM, device_.rand_vec_dim() ) ];
   tmp_      = new type [ DIM ];
   
   //Disorder and CAP vectors

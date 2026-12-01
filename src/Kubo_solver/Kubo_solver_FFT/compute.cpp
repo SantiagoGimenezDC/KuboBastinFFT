@@ -143,19 +143,9 @@ void Kubo_solver_FFT::compute(){
 
 
       
-      //--------------------------------All hacks sesh------------------------------//
-      int subdim = device_.parameters().SUBDIM_; //Jesus stop all this hacking plz
-      bool do_test=true;
-      if(dynamic_cast<Graphene_KaneMele*>(&device_) && do_test ){
-        device_.parameters().SUBDIM_ = device_.parameters().DIS_DIM_;
-      
-	vec_base_->generate_vec_im( rand_vec_, r);
-        device_.rearrange_initial_vec( rand_vec_ ); //very hacky
-        device_.parameters().SUBDIM_ = subdim;
-      }
-      else{
-	  vec_base_->generate_vec_im( rand_vec_, r);
-      }
+      draw_random_vector( *vec_base_, device_, rand_vec_, r );
+      if( dynamic_cast<Graphene_KaneMele*>(&device_) )
+        device_.rearrange_initial_vec( rand_vec_ );   // real-space lattice vector -> k-window (k-space mode)
 
 
 

@@ -196,6 +196,9 @@ class Graphene_KaneMele: public Graphene{
     // DIM_ and SUBDIM_; in real-space mode those span the lattice.
     size_t window_dim(){ return 4 * nonZeroList_.size(); };
 
+    // Random vectors are drawn on the real-space lattice, also in k-space mode.
+    virtual size_t rand_vec_dim(){ return k_space_ ? lattice_dim() : this->parameters().DIM_; };
+
     void k_vel_op( type*, type*, int );      // velocity/spin operator inside the k-window
     void lattice_Anderson_disorder();        // fills dis() for every atom of the lattice
 

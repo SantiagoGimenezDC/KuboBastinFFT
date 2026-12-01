@@ -114,7 +114,7 @@ void Kubo_solver_traditional::compute(){
 
 
       
-      vec_base_->generate_vec_im( rand_vec_, r);       
+      draw_random_vector( *vec_base_, device_, rand_vec_, r );
       device_.rearrange_initial_vec( rand_vec_ ); //very hacky
 
       

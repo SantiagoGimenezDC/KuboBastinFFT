@@ -1,5 +1,6 @@
 #include "Graphene_KaneMele.hpp"
 #include <vector>
+#include <algorithm>
 #include<fstream>
 #include <eigen3/Eigen/Eigenvalues>
 #include<fftw3.h>
@@ -458,13 +459,13 @@ void Graphene_KaneMele::Hk_ket_cut (r_type a, r_type b, type* ket, type* p_ket){
     eig_ket(ket,SUBDIM),
     eig_p_ket(p_ket, SUBDIM);
   
-  Eigen::Matrix4cd Id = Eigen::Matrix4cd::Zero(); 
+  const Eigen::Matrix4cd Id = Eigen::Matrix4cd::Identity();
 
 
   
 #pragma omp parallel for  
   for (size_t i = 0; i < nonZeroList_.size(); i++) 
-      eig_ket.segment( i * 4, 4 ) = ( H_k_cut_.block( 0, i* 4, 4, 4 ) - b * Id ) / a   *   eig_p_ket.segment( i * 4, 4 );
+      eig_ket.segment( i * 4, 4 ) = ( H_k_cut_.block( 0, i* 4, 4, 4 ) + b * Id ) / a   *   eig_p_ket.segment( i * 4, 4 );
 
   
     if(this->parameters().dis_str_ != 0.0 ){
@@ -504,13 +505,13 @@ void Graphene_KaneMele::Hk_update_cheb_cut (type* ket, type* p_ket, type* pp_ket
     eig_p_ket(p_ket, SUBDIM),
     eig_pp_ket(pp_ket, SUBDIM);
   
-  Eigen::Matrix4cd Id = Eigen::Matrix4cd::Zero(); 
+  const Eigen::Matrix4cd Id = Eigen::Matrix4cd::Identity();
 
 
 
   #pragma omp parallel for  
   for (size_t i = 0; i < nonZeroList_.size(); i++) 
-      eig_ket.segment( i * 4, 4 ) = 2.0 * ( H_k_cut_.block( 0, i* 4, 4, 4 ) - b * Id ) / a   *   eig_p_ket.segment( i * 4, 4 ) - eig_pp_ket.segment( i * 4, 4 ) ;
+      eig_ket.segment( i * 4, 4 ) = 2.0 * ( H_k_cut_.block( 0, i* 4, 4, 4 ) + b * Id ) / a   *   eig_p_ket.segment( i * 4, 4 ) - eig_pp_ket.segment( i * 4, 4 ) ;
 
 
   
@@ -797,12 +798,23 @@ void Graphene_KaneMele::traceover(type* traced, type* full_vec, int s, int num_r
 
 
  
-// The random vector is drawn directly inside the k-window (the generator fills SUBDIM_ entries,
-// which is the window size in k-space mode), so nothing needs to be rearranged.
-// The previous version gathered entries at full-lattice positions from a window-sized vector,
-// reading past its end whenever k_range did not cover the whole zone. For a full window it was
-// the identity, since nonZeroList_ is in row-major order.
-void Graphene_KaneMele::rearrange_initial_vec(type*){}
+// k-space mode: r_vec holds a random vector on the full real-space lattice (rand_vec_dim() entries,
+// see draw_random_vector). It is Fourier-transformed and only the k-window entries are kept, in the
+// first window_dim() positions. With the same seed and a full window, the k-space and real-space
+// runs therefore use the same random vector, so their results can be compared directly.
+void Graphene_KaneMele::rearrange_initial_vec(type* r_vec){
+
+  if( !k_space_ )
+    return;
+
+  const size_t window = window_dim(), lattice = lattice_dim();
+  std::vector<type> k_vec( window );
+
+  to_kSpace_pruned( k_vec.data(), r_vec );
+
+  std::copy( k_vec.begin(), k_vec.end(), r_vec );
+  std::fill( r_vec + window, r_vec + lattice, type(0.0) );
+}
 
 
 
@@ -1196,7 +1208,7 @@ void Graphene_KaneMele::Hr_ket (r_type a, r_type b, type* ket, type* p_ket){
 
   Eigen::Matrix4cd Id = Eigen::Matrix4d::Identity(),H_1, H_2, H_3, H_4;
 
-  H_1 = H_1_/a + b_a*Id;
+  H_1 = H_1_/a;   // the shift b/a is added once, below
   H_2 = H_2_/a;
   H_3 = H_3_/a;
   H_4 = H_4_/a;
@@ -1215,7 +1227,8 @@ void Graphene_KaneMele::Hr_ket (r_type a, r_type b, type* ket, type* p_ket){
       size_t n1 = ( j * W + i ) * 4;
 
       
-      eig_ket.segment(n1,4) =  H_1 * eig_p_ket.segment(n1,4);
+      eig_ket.segment(n1,4) =  b_a * eig_p_ket.segment(n1,4);
+      eig_ket.segment(n1,4) += H_1 * eig_p_ket.segment(n1,4);
       eig_ket.segment(n1,4) += H_1.adjoint() * eig_p_ket.segment(n1,4);
 
       
@@ -1276,7 +1289,7 @@ void Graphene_KaneMele::Hr_update_cheb ( type ket[], type p_ket[], type pp_ket[]
   Eigen::Matrix4cd
     Id = Eigen::Matrix4d::Identity(), H_1, H_2, H_3, H_4;
 
-  H_1 = H_1_/a + b_a*Id;
+  H_1 = H_1_/a;   // the shift b/a is added once, below
   H_2 = H_2_/a;
   H_3 = H_3_/a;
   H_4 = H_4_/a;
@@ -1374,7 +1387,7 @@ void Graphene_KaneMele::update_cheb_filtered ( type ket[], type p_ket[], type pp
   Eigen::Matrix4cd
     Id = Eigen::Matrix4d::Identity(), H_1, H_2, H_3, H_4;
 
-  H_1 = H_1_/a + b_a*Id;
+  H_1 = H_1_/a;   // the shift b/a is added once, below
   H_2 = H_2_/a;
   H_3 = H_3_/a;
   H_4 = H_4_/a;

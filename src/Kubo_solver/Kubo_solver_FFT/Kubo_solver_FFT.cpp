@@ -1,3 +1,4 @@
+#include <algorithm>
 #include<iostream>
 #include<fstream>
 #include<string>
@@ -159,11 +160,7 @@ void Kubo_solver_FFT::allocate_memory(){
   
   
   //Recursion Vectors
-  bool do_test=true;//This is only for comparing with the real space method.
-  if(dynamic_cast<Graphene_KaneMele*>(&device_) && do_test )
-    rand_vec_ = new type [ device_.parameters().DIS_DIM_ ];
-  else
-    rand_vec_ = new type [ DIM ];
+  rand_vec_ = new type [ std::max<size_t>( DIM, device_.rand_vec_dim() ) ];
 
   tmp_      = new type [ DIM ];
   

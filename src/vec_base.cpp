@@ -214,3 +214,23 @@ void projected_FullTrace::generate_vec_re( r_type rand_vec[], int r){
 
 
 
+
+
+
+void draw_random_vector( Vec_Base& base, Device& device, std::complex<r_type>* rand_vec, int r ){
+
+  device_vars& p = device.parameters();
+  const size_t dim = device.rand_vec_dim();
+
+  if( dim == p.DIM_ ){
+    base.generate_vec_im( rand_vec, r );
+    return;
+  }
+
+  // The generators size the vector from DIM_/SUBDIM_ of these same device_vars.
+  const size_t old_dim = p.DIM_, old_subdim = p.SUBDIM_;
+  p.DIM_ = p.SUBDIM_ = dim;
+  base.generate_vec_im( rand_vec, r );
+  p.DIM_    = old_dim;
+  p.SUBDIM_ = old_subdim;
+}

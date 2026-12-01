@@ -32,9 +32,6 @@ void Kubo_solver_projected::compute(){
   if( parameters_.a_ == -1.0 )
     throw std::invalid_argument( "Kubo_solver_projected needs the spectral bounds a and b in the input (automatic detection is not supported)" );
 
-  if( parameters_.b_ != 0.0 )
-    std::cout<<"WARNING: b = "<<parameters_.b_<<" != 0. Graphene_KaneMele applies the shift b inconsistently "
-	     <<"(Hr_ket vs Hr_update_cheb); results are only reliable for b = 0."<<std::endl;
 
   filter_.compute_filter();
   filter_.compute_k_dis( parameters_.a_, parameters_.b_ );
@@ -196,17 +193,14 @@ void Kubo_solver_projected::compute(){
 
 
 
-// The vector generators size their output from the device's DIM_/SUBDIM_, which in real-space
-// mode span the lattice. Run them with the window size instead, then restore the device sizes.
+// Random vector drawn on the real-space lattice (same draws as a real-space run with the same seed),
+// then projected onto the k-window: rand_k = P |r>.
 void Kubo_solver_projected::generate_window_vec( std::vector<type>& rand_k, int r ){
 
-  device_vars& dv = km_.parameters();
-  const size_t dim = dv.DIM_, subdim = dv.SUBDIM_;
+  std::vector<type> rand_lattice( std::max<size_t>( km_.lattice_dim(), km_.parameters().DIM_ ) );
 
-  dv.DIM_ = dv.SUBDIM_ = km_.window_dim();
-  vec_base_->generate_vec_im( rand_k.data(), r );
-  dv.DIM_ = dim;
-  dv.SUBDIM_ = subdim;
+  draw_random_vector( *vec_base_, km_, rand_lattice.data(), r );
+  km_.to_kSpace_pruned( rand_k.data(), rand_lattice.data() );
 }
 
 

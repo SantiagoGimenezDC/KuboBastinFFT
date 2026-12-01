@@ -1,3 +1,4 @@
+#include <algorithm>
 #include<iostream>
 #include<fstream>
 #include<string>
@@ -178,7 +179,7 @@ void Kubo_solver_filtered::compute_imag(){
   
  
   //Recursion Vectors
-  type *rand_vec = new type  [ DIM ];
+  type *rand_vec = new type  [ std::max<size_t>( DIM, device_.rand_vec_dim() ) ];
   
   //Auxiliary - disorder and CAP vectors
   r_type *dmp_op  = new r_type [ DIM ],
@@ -267,7 +268,7 @@ void Kubo_solver_filtered::compute_imag(){
       std::cout<<std::endl<< std::to_string( ( d - 1 ) * R + r)+"/"+std::to_string( D * R )+"-Vector/disorder realization;"<<std::endl;
        
 
-       vec_base_->generate_vec_im( rand_vec, r);       
+       draw_random_vector( *vec_base_, device_, rand_vec, r );
        device_.rearrange_initial_vec(rand_vec); //very hacky
        
 

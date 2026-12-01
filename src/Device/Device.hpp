@@ -59,6 +59,11 @@ public:
 
 
   virtual int unit_cell_size(){return 1;};
+
+  // Number of entries the random vector is drawn on (see draw_random_vector). A device whose
+  // solver vectors live in a subspace of a larger lattice returns the lattice size, and maps the
+  // vector to its own basis in rearrange_initial_vec.
+  virtual size_t rand_vec_dim(){ return device_vars_.DIM_; };
   void set_sysLength(r_type sysLength){sysLength_=sysLength;};
   r_type sysLength(){return sysLength_;};
   void set_sysSubLength(r_type sysSubLength){sysSubLength_=sysSubLength;};

@@ -10,6 +10,15 @@ void generate_vec(int, int,int, type*, int , int );
 void generate_vec_im(int, int,int, type*, int , int );
 
 
+class Vec_Base;
+
+// Draws the random vector of realization r on device.rand_vec_dim() entries. For most devices this
+// is the usual DIM_/SUBDIM_; Graphene_KaneMele in k-space mode draws it on the real-space lattice,
+// and the solver's rearrange_initial_vec call then maps it to the k-window. The buffer must hold
+// at least device.rand_vec_dim() entries.
+void draw_random_vector( Vec_Base& base, Device& device, std::complex<r_type>* rand_vec, int r );
+
+
 class Vec_Base{
 private:
   device_vars& parameters_;

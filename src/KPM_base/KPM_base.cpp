@@ -1,3 +1,4 @@
+#include <algorithm>
 #include<iostream>
 #include<fstream>
 #include<string>
@@ -161,9 +162,8 @@ void KPM_base::compute(){
   if(!dynamic_cast<Graphene_KaneMele*>(&device_)) 
     dmp_op_ = new r_type[ DIM ];
 
-  bool do_test = true;
-  if(dynamic_cast<Graphene_KaneMele*>(&device_) && do_test )
-    rand_vec_ = new type[ device_.parameters().DIS_DIM_ ];
+  if( dynamic_cast<Graphene_KaneMele*>(&device_) )
+    rand_vec_ = new type[ std::max<size_t>( SUBDIM, device_.rand_vec_dim() ) ];
   else
     rand_vec_ = new type[ SUBDIM ];
     
@@ -204,21 +204,12 @@ void KPM_base::compute(){
 
 
             
-      //--------------------------------All hacks sesh------------------------------//
-      int subdim = device_.parameters().SUBDIM_; //Jesus stop all this hacking plz
-      
-      if(dynamic_cast<Graphene_KaneMele*>(&device_) && do_test )
-        device_.parameters().SUBDIM_ = device_.parameters().DIS_DIM_;
-
-      
-      vec_base_->generate_vec_im( rand_vec_, r);       
-
-
-      
-      if(dynamic_cast<Graphene_KaneMele*>(&device_) && do_test ){ //god forbid
-        device_.rearrange_initial_vec( rand_vec_ ); //very hacky
-        device_.parameters().SUBDIM_ = subdim;
+      if( dynamic_cast<Graphene_KaneMele*>(&device_) ){
+        draw_random_vector( *vec_base_, device_, rand_vec_, r );
+        device_.rearrange_initial_vec( rand_vec_ );   // real-space lattice vector -> k-window (k-space mode)
       }
+      else
+        vec_base_->generate_vec_im( rand_vec_, r );
 
 
 
