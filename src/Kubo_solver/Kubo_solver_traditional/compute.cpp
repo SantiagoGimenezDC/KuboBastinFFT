@@ -1,3 +1,4 @@
+#include "../../Device/Graphene_KaneMele.hpp"
 #include<iostream>
 #include<fstream>
 #include<string>
@@ -115,7 +116,10 @@ void Kubo_solver_traditional::compute(){
 
       
       draw_random_vector( *vec_base_, device_, rand_vec_, r );
-      device_.rearrange_initial_vec( rand_vec_ ); //very hacky
+      if( auto km = dynamic_cast<Graphene_KaneMele*>(&device_) )
+        km->prepare_random_vector( rand_vec_, parameters_.base_choice_ == 4 );   // projected_FullTrace is built in k-space
+      else
+        device_.rearrange_initial_vec( rand_vec_ ); //very hacky
 
       
       for(int k=0; k< 2 * num_p; k++ )

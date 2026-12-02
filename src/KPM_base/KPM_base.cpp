@@ -204,9 +204,9 @@ void KPM_base::compute(){
 
 
             
-      if( dynamic_cast<Graphene_KaneMele*>(&device_) ){
+      if( auto km = dynamic_cast<Graphene_KaneMele*>(&device_) ){
         draw_random_vector( *vec_base_, device_, rand_vec_, r );
-        device_.rearrange_initial_vec( rand_vec_ );   // real-space lattice vector -> k-window (k-space mode)
+        km->prepare_random_vector( rand_vec_, parameters_.base_choice_ == 4 );   // projected_FullTrace is built in k-space
       }
       else
         vec_base_->generate_vec_im( rand_vec_, r );
@@ -217,8 +217,6 @@ void KPM_base::compute(){
       //	device_.Uk_ket(rand_vec_, rand_vec_);	
 
       
-      if(dynamic_cast<Graphene_KaneMele*>(&device_) && !device_.isKspace() && parameters_.base_choice_ == 4)
-	device_.to_kSpace(rand_vec_, rand_vec_, 1);
 
       
       

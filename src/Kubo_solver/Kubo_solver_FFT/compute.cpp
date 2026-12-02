@@ -144,8 +144,8 @@ void Kubo_solver_FFT::compute(){
 
       
       draw_random_vector( *vec_base_, device_, rand_vec_, r );
-      if( dynamic_cast<Graphene_KaneMele*>(&device_) )
-        device_.rearrange_initial_vec( rand_vec_ );   // real-space lattice vector -> k-window (k-space mode)
+      if( auto km = dynamic_cast<Graphene_KaneMele*>(&device_) )
+        km->prepare_random_vector( rand_vec_, parameters_.base_choice_ == 4 );   // projected_FullTrace is built in k-space
 
 
 
@@ -154,9 +154,6 @@ void Kubo_solver_FFT::compute(){
       //if(dynamic_cast<Graphene_KaneMele*>(&device_) && device_.isKspace() && parameters_.base_choice_ == 0)
       //device_.Uk_ket(rand_vec_, rand_vec_);
 
-      //The next will only work if I initialize the FFTs inside KaneMele.
-      if(dynamic_cast<Graphene_KaneMele*>(&device_)   &&   !device_.isKspace()   &&   parameters_.base_choice_ == 4  )
-	device_.to_kSpace(rand_vec_, rand_vec_, 1);
       
       //--------------------------------All hacks sesh------------------------------//      
       

@@ -125,6 +125,7 @@ class Graphene_KaneMele: public Graphene{
 
     void print_hamiltonian();
     virtual void rearrange_initial_vec(type*);
+    void prepare_random_vector(type*, bool k_space_vector);   // see Graphene_KaneMele.cpp
     virtual void traceover(type* , type* , int , int);
 
     virtual bool isKspace(){ return k_space_; };  

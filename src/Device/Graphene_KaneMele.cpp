@@ -798,23 +798,46 @@ void Graphene_KaneMele::traceover(type* traced, type* full_vec, int s, int num_r
 
 
  
-// k-space mode: r_vec holds a random vector on the full real-space lattice (rand_vec_dim() entries,
-// see draw_random_vector). It is Fourier-transformed and only the k-window entries are kept, in the
-// first window_dim() positions. With the same seed and a full window, the k-space and real-space
-// runs therefore use the same random vector, so their results can be compared directly.
-void Graphene_KaneMele::rearrange_initial_vec(type* r_vec){
+// Maps a freshly generated random vector (rand_vec_dim() entries, indexed like the lattice:
+// (y * W + x) * 4 + orbital) to the basis the recursion works in.
+//
+// k_space_vector = false: the vector is a real-space vector (Complex_Phase, ...).
+//   real-space mode: used as is.
+//   k-space mode:    Fourier-transformed, keeping the k-window entries.
+// k_space_vector = true: the vector is already a k-space vector (projected_FullTrace: one spinor
+//   component per k-point, unit modulus, so a clean trace is exact with 4 vectors).
+//   real-space mode: transformed k -> r.
+//   k-space mode:    the k-window entries are kept, with no transform.
+// Either way, with the same seed a full-window k-space run uses the same vector as a real-space run.
+void Graphene_KaneMele::prepare_random_vector(type* r_vec, bool k_space_vector){
 
-  if( !k_space_ )
+  if( !k_space_ ){
+    if( k_space_vector )
+      to_kSpace( r_vec, r_vec, 1 );   // dir = 1: k -> r
     return;
+  }
 
-  const size_t window = window_dim(), lattice = lattice_dim();
+  const size_t window = window_dim(), lattice = lattice_dim(), W = this->parameters().W_;
   std::vector<type> k_vec( window );
 
-  to_kSpace_pruned( k_vec.data(), r_vec );
+  if( k_space_vector ){
+#pragma omp parallel for
+    for( size_t i = 0; i < nonZeroList_.size(); i++ ){
+      const size_t i2 = nonZeroList_[i](0), j2 = nonZeroList_[i](1);
+      for( size_t orb = 0; orb < 4; orb++ )
+        k_vec[ i * 4 + orb ] = r_vec[ ( i2 + j2 * W ) * 4 + orb ];
+    }
+  }
+  else
+    to_kSpace_pruned( k_vec.data(), r_vec );
 
   std::copy( k_vec.begin(), k_vec.end(), r_vec );
   std::fill( r_vec + window, r_vec + lattice, type(0.0) );
 }
+
+
+void Graphene_KaneMele::rearrange_initial_vec(type* r_vec){ prepare_random_vector( r_vec, false ); }
+
 
 
 
