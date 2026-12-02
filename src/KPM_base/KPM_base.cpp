@@ -159,6 +159,23 @@ void KPM_base::compute(){
   eta   /= a;
 
 
+  {
+    // Per random vector: 3 Chebyshev vectors + the bra copy (DOS_solver), and the random vector itself.
+    const r_type GB = 1E9,
+      recursion_mem = 4.0 * r_type(DIM) * sizeof(type) / GB,
+      rand_mem      = r_type( std::max<size_t>( SUBDIM, device_.rand_vec_dim() ) ) * sizeof(type) / GB,   // the full lattice for Graphene_KaneMele
+      device_mem    = device_.buffers_size() / GB,
+      Ham_mem       = device_.Hamiltonian_size() / GB;
+
+    std::cout<<std::endl;
+    std::cout<<"Expected memory cost breakdown:"<<std::endl;
+    std::cout<<"   Operators size:       "<< Ham_mem <<" GBs"<<std::endl;
+    std::cout<<"   Recursion vectors:    "<< recursion_mem <<" GBs"<<std::endl;
+    std::cout<<"   Random vector:        "<< rand_mem <<" GBs"<<std::endl;
+    std::cout<<"   Device buffers:       "<< device_mem <<" GBs   (disorder, damping, FFT work arrays)"<<std::endl<<std::endl;
+    std::cout<<"TOTAL:  "<< Ham_mem + recursion_mem + rand_mem + device_mem <<" GBs"<<std::endl<<std::endl;
+  }
+
   if(!dynamic_cast<Graphene_KaneMele*>(&device_)) 
     dmp_op_ = new r_type[ DIM ];
 

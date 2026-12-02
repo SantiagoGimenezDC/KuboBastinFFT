@@ -167,13 +167,15 @@ void Kubo_solver_traditional::allocate_memory(){
 
 
   r_type buffer_mem    = r_type( 2 * SEC_M * SUBDIM * sizeof(type) ) / r_type( 1000000000 ),
-         recursion_mem = r_type( ( 7 * DIM + 1 * SUBDIM ) * sizeof(type) )/ r_type( 1000000000 ),
+         recursion_mem = r_type( ( 6.0 * r_type(DIM) + 1.0 * r_type(SUBDIM) ) * sizeof(type) )/ r_type( 1000000000 ),
+         rand_mem      = r_type( std::max<size_t>( DIM, device_.rand_vec_dim() ) ) * sizeof(type) / r_type( 1E9 ),   // the full lattice for Graphene_KaneMele
+         device_mem    = device_.buffers_size() / r_type( 1E9 ),
          mu_mem        = 2 * M * M * sizeof(type) / r_type( 1000000000 ),
          Ham_mem       = device_.Hamiltonian_size()/ r_type( 1000000000 ),
          Total         = 0.0;
 
  
-  Total = buffer_mem + Ham_mem + recursion_mem + mu_mem;
+  Total = buffer_mem + Ham_mem + recursion_mem + mu_mem + rand_mem + device_mem;
 
   
   std::cout<<std::endl;
@@ -181,6 +183,8 @@ void Kubo_solver_traditional::allocate_memory(){
   std::cout<<"   Chebyshev buffers:    "<< buffer_mem<<" GBs"<<std::endl;  
   std::cout<<"   Hamiltonian size:     "<< Ham_mem<<" GBs"<<std::endl;  
   std::cout<<"   Recursion vectors:    "<<  recursion_mem <<" GBs"<<std::endl;
+  std::cout<<"   Random vector:        "<<  rand_mem <<" GBs"<<std::endl;
+  std::cout<<"   Device buffers:       "<<  device_mem <<" GBs   (disorder, damping, FFT work arrays)"<<std::endl;
   std::cout<<"   Moments Matrix:       "<<  mu_mem <<" GBs"<<std::endl;
   std::cout<<"TOTAL:  "<<  Total<<" GBs"<<std::endl<<std::endl;
 

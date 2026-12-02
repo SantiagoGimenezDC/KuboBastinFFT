@@ -137,16 +137,18 @@ class Graphene_KaneMele: public Graphene{
 
     virtual void build_Hamiltonian(){};
     virtual void setup_velOp(){};   // velocities are applied on the fly; the sparse vx_ of Graphene is not used
+    // k-window Hamiltonian and velocity blocks (4x4 per kept k-point). The real-space operators
+    // are built on the fly from 4x4 hopping blocks.
     virtual r_type Hamiltonian_size(){
-      if(k_space_){
-	if(this->parameters().dis_str_ != 0.0)
-	  return ( (3.0 + 1.0/4.0) * double(this->parameters().SUBDIM_) * 4 + 7.0 * double(this->parameters().W_ * this->parameters().LE_) ) * sizeof(type);
-	else
-	  return ( (3.0 + 1.0/4.0) * double(this->parameters().SUBDIM_) * 4 );
-	  }
+      return r_type( H_k_cut_.size() + v_k_x_cut_.size() + v_k_y_cut_.size() ) * sizeof(type);
+    };
 
-      return 0.0;
-    };  
+    // Disorder values (one per atom), the two lattice-sized FFT arrays, and the lattice-sized
+    // disorder work vectors of the k-space Hamiltonian (k-space mode with disorder only).
+    virtual r_type buffers_size(){
+      const r_type fft = ( fft_input_ ? 2.0 * r_type( this->parameters().W_ * this->parameters().LE_ ) * sizeof(fftw_complex) : 0.0 );
+      return Device::buffers_size() + fft + r_type( eig_ket_re_.size() + eig_ket_re_sub_.size() ) * sizeof(type);
+    };
 
   //Rashba coupling Hamiltonian //INTERFACE
     virtual void H_ket  ( type* ket , type* p_ket ){

@@ -27,6 +27,7 @@ private:
 
   // Storage owned by the device, freed automatically.
   std::unique_ptr<r_type[]> own_dis_, own_damp_;
+  size_t dis_size_ = 0, damp_size_ = 0;
 
   // Arrays currently in use. They point either to the owned storage above or to arrays
   // passed in through set_dis()/set_damp_op() (e.g. by the solvers), which the device does not own.
@@ -39,23 +40,38 @@ public:
   Device( const Device& ) = delete;
   Device& operator=( const Device& ) = delete;
 
-  Device( device_vars& device_vars ) : device_vars_( device_vars ), rng_( device_vars.dis_seed_ ){
+  // Default sizes: 4*DIM disorder values (the 4 is a hack to make it work with the RashbaSOC!!)
+  // and DIM damping values.
+  Device( device_vars& device_vars ) : Device( device_vars, 4 * device_vars.DIM_, device_vars.DIM_ ) {};
 
-    const size_t DIM = device_vars_.DIM_;
+  // Devices that know what they need choose the sizes; damp_size = 0 allocates no damping array.
+  Device( device_vars& device_vars, size_t dis_size, size_t damp_size ) :
+    device_vars_( device_vars ), rng_( device_vars.dis_seed_ ), dis_( nullptr ), damp_( nullptr ){
 
-    own_dis_.reset( new r_type[ 4*DIM ] ); // the 4 is a hack to make it work with the RashbaSOC!!
-    dis_ = own_dis_.get();
-    #pragma omp parallel for
-    for(size_t i=0; i<4*DIM; i++)// the 4 is a hack to make it work with the RashbaSOC!!
-      dis_[i] = 0.0;
+    dis_size_  = dis_size;
+    damp_size_ = damp_size;
 
-    std::cout<< "Heres the damp op dim:  "<<DIM<<std::endl;
-    own_damp_.reset( new r_type[ DIM ] );
-    damp_ = own_damp_.get();
-    #pragma omp parallel for
-    for(size_t i=0; i<DIM; i++)
-      damp_[i] = 1.0;
+    if( dis_size_ > 0 ){
+      own_dis_.reset( new r_type[ dis_size_ ] );
+      dis_ = own_dis_.get();
+      #pragma omp parallel for
+      for(size_t i=0; i<dis_size_; i++)
+        dis_[i] = 0.0;
+    }
+
+    std::cout<< "Heres the damp op dim:  "<<damp_size_<<std::endl;
+    if( damp_size_ > 0 ){
+      own_damp_.reset( new r_type[ damp_size_ ] );
+      damp_ = own_damp_.get();
+      #pragma omp parallel for
+      for(size_t i=0; i<damp_size_; i++)
+        damp_[i] = 1.0;
+    }
   };
+
+  // Bytes held by the device besides its Hamiltonian/operators (see Hamiltonian_size()):
+  // disorder and damping arrays, plus device-specific work arrays. Used in memory estimates.
+  virtual r_type buffers_size(){ return r_type( dis_size_ + damp_size_ ) * sizeof(r_type); };
 
 
   virtual int unit_cell_size(){return 1;};

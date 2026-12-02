@@ -12,11 +12,12 @@
 
 
 Graphene_KaneMele::Graphene_KaneMele(int is_k_space, r_type range, r_type stgr_str, r_type m_str, r_type rashba_str, r_type KM_str, r_type HLD_str, device_vars& parameters):
-  Graphene(parameters, false), stgr_str_(stgr_str), m_str_(m_str), rashba_str_(rashba_str), KM_str_(KM_str){
+  // No coordinates, no damping array, and one disorder value per atom (2 per cell).
+  Graphene(parameters, false, 2 * parameters.W_ * parameters.LE_, 0), stgr_str_(stgr_str), m_str_(m_str), rashba_str_(rashba_str), KM_str_(KM_str){
     
   this->parameters().DIM_*=4;
   this->parameters().SUBDIM_*=4;
-  this->parameters().DIS_DIM_ = this->parameters().DIM_;
+  this->parameters().DIS_DIM_ = lattice_dim();
 
       
   if(this->parameters().C_==0)
@@ -298,8 +299,8 @@ for (int t = 0; t < omp_get_max_threads(); ++t) {
 
 
 
-  if( this->parameters().dis_str_ != 0.0){
-    eig_ket_re_.resize(this->parameters().DIS_DIM_);
+  if( this->parameters().dis_str_ != 0.0 && k_space_ ){   // work vectors of the k-space Hamiltonian only
+    eig_ket_re_.resize( lattice_dim() );
     eig_ket_re_sub_.resize(window_dim());
   }
 
@@ -450,7 +451,7 @@ void Graphene_KaneMele::k_vel_op_y (type* ket, type* p_ket){
 void Graphene_KaneMele::Hk_ket_cut (r_type a, r_type b, type* ket, type* p_ket){
 
   size_t SUBDIM = window_dim(),
-    DIS_DIM = parameters().DIS_DIM_;
+    DIS_DIM = lattice_dim();
   r_type * disorder_potential = dis();
 
 
@@ -494,7 +495,7 @@ void Graphene_KaneMele::Hk_ket_cut (r_type a, r_type b, type* ket, type* p_ket){
 void Graphene_KaneMele::Hk_update_cheb_cut (type* ket, type* p_ket, type* pp_ket){
 
   size_t SUBDIM = window_dim(),
-    DIS_DIM = parameters().DIS_DIM_;
+    DIS_DIM = lattice_dim();
 
   r_type a = this->a();
   r_type b = this->b(); 

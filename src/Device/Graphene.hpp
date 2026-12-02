@@ -45,7 +45,8 @@ public:
 protected:
   // Devices that never use the real-space coordinates (Graphene_KaneMele) skip building them:
   // the matrix holds 3 doubles per site. A virtual call from this constructor cannot be overridden.
-  Graphene(device_vars&, bool build_coordinates);
+  // dis_size / damp_size: sizes of the disorder and damping arrays (see Device).
+  Graphene(device_vars&, bool build_coordinates, size_t dis_size, size_t damp_size);
 
 public:
 

@@ -42,9 +42,10 @@ void Graphene::print_hamiltonian(){
 
 }
 
-Graphene::Graphene(device_vars& parameters) : Graphene(parameters, true) {}
+Graphene::Graphene(device_vars& parameters) : Graphene(parameters, true, 4 * parameters.DIM_, parameters.DIM_) {}
 
-Graphene::Graphene(device_vars& parameters, bool build_coordinates) : Device(parameters),   coordinates_(parameters.W_,parameters.LE_,parameters.C_){
+Graphene::Graphene(device_vars& parameters, bool build_coordinates, size_t dis_size, size_t damp_size) :
+  Device(parameters, dis_size, damp_size),   coordinates_(parameters.W_,parameters.LE_,parameters.C_){
     int W     = this->parameters().W_,
         Le     = this->parameters().LE_,
         C      = this->parameters().C_,
