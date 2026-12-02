@@ -251,14 +251,14 @@ void Graphene::single_neighbor_Hamiltonian(){//ZIGZAG ON X DIR. AND ITS WRONG
 
 
 void Graphene::set_coordinates(){
-  int W   = this->parameters().W_,
-    fullLe = fullLe_;
+  const Eigen::Index W = this->parameters().W_,
+                     fullLe = fullLe_;
 
-  MatrixXp coordinates(3, fullLe*W);
+  MatrixXp coordinates(3, fullLe*W);   // Eigen::Index: W*fullLe can exceed the int range
 
-  for(int j = 0; j < fullLe; j++){
-    for(int i=0; i<W; i++){
-      int n=j*W+i;
+  for(Eigen::Index j = 0; j < fullLe; j++){
+    for(Eigen::Index i=0; i<W; i++){
+      Eigen::Index n=j*W+i;
 
       coordinates(1,n)=-i*a0_*cos(M_PI/6.0);
 

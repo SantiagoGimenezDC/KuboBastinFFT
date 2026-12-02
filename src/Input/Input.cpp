@@ -1,3 +1,5 @@
+#include <algorithm>
+#include <cstdint>
 #include <cmath>
 #include <iostream>
 #include <vector>
@@ -53,8 +55,19 @@ void finalize_input(input_config& cfg){
   d.DIM_     = d.SUBDIM_ + 2 * d.C_ * d.W_;
 
   s.num_p_        = s.M_ * cfg.nump_factor;
-  s.SECTION_SIZE_ = d.SUBDIM_ / s.num_parts_;
+  // SECTION_SIZE_ is recomputed by the solvers from the size they store (which for Graphene_KaneMele
+  // is known only after the device is built); this value is a placeholder that must fit an int.
+  s.SECTION_SIZE_ = int( std::min<size_t>( d.SUBDIM_ / s.num_parts_, INT32_MAX ) );
 
+
+  // The normal, filtered and traditional Kubo solvers index their (lattice-sized, in real-space mode)
+  // buffers with int. Projected solvers and the DOS store only window-sized or no buffers.
+  if( cfg.device_type == "Graphene_KaneMele" && !cfg.m_vars.k_space_
+      && ( cfg.sim_type == "normal" || cfg.sim_type == "filtered" || cfg.sim_type == "traditional" )
+      && 4 * d.W_ * d.LE_ > size_t( INT32_MAX ) )
+    throw input_error("Graphene_KaneMele with W*LE = " + std::to_string( d.W_ * d.LE_ ) + " has more than 2^31 real-space states, "
+		      "which solver type '" + cfg.sim_type + "' cannot index in real space. Use k_space = true, or the "
+		      "'projected' / 'projected_DOS' solvers.");
 
   if( cfg.sim_type == "projected" || cfg.sim_type == "projected_DOS" ){
     if( cfg.device_type != "Graphene_KaneMele" )

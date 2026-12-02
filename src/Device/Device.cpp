@@ -92,9 +92,9 @@ void Device::traceover(type* traced, type* full_vec, int s, int num_reps){ //sta
 
 
 void Device::minMax_EigenValues( int maxIter, r_type& eEmax, r_type& eEmin){ //Power Method; valid if eigenvalues are real
-  int DIM = device_vars_.DIM_;
+  const Eigen::Index DIM = device_vars_.DIM_;   // lattice-sized: can exceed the int range
 
-  Eigen::Matrix<type, -1, 1> y = Eigen::Matrix<type, -1, 1>::Constant(DIM,1, 1.0/sqrt(DIM) ),
+  Eigen::Matrix<type, -1, 1> y = Eigen::Matrix<type, -1, 1>::Constant(DIM,1, 1.0/sqrt(double(DIM)) ),
             y_Ant=y;
 
   // Run the power method without disorder or damping. The arrays in use are restored at the end,

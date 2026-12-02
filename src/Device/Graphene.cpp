@@ -42,7 +42,9 @@ void Graphene::print_hamiltonian(){
 
 }
 
-Graphene::Graphene(device_vars& parameters) : Device(parameters),   coordinates_(parameters.W_,parameters.LE_,parameters.C_){
+Graphene::Graphene(device_vars& parameters) : Graphene(parameters, true) {}
+
+Graphene::Graphene(device_vars& parameters, bool build_coordinates) : Device(parameters),   coordinates_(parameters.W_,parameters.LE_,parameters.C_){
     int W     = this->parameters().W_,
         Le     = this->parameters().LE_,
         C      = this->parameters().C_,
@@ -63,7 +65,8 @@ Graphene::Graphene(device_vars& parameters) : Device(parameters),   coordinates_
   
   //print_hamiltonian();
 
-  this->set_coordinates();
+  if( build_coordinates )
+    this->set_coordinates();
   
 }
 

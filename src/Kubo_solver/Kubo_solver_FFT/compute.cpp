@@ -115,17 +115,8 @@ void Kubo_solver_FFT::compute(){
 
 
     
-    if(device_.parameters().dis_str_ != 0.0){
-
-      int subdim = device_.parameters().SUBDIM_; //Jesus stop all this hacking plz
-      if(dynamic_cast<Graphene_KaneMele*>(&device_) )
-        device_.parameters().SUBDIM_=device_.parameters().DIS_DIM_;
-    
-      device_.update_dis( dmp_op_);
-
-      if(dynamic_cast<Graphene_KaneMele*>(&device_) ) //god forbid
-        device_.parameters().SUBDIM_=subdim;
-    }
+    if(device_.parameters().dis_str_ != 0.0)
+      device_.update_dis( dmp_op_);   // Graphene_KaneMele fills one value per atom of the lattice
 
 
     

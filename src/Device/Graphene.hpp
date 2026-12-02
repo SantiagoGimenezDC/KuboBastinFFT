@@ -42,6 +42,13 @@ public:
   ~Graphene(){};
   Graphene(device_vars&);
 
+protected:
+  // Devices that never use the real-space coordinates (Graphene_KaneMele) skip building them:
+  // the matrix holds 3 doubles per site. A virtual call from this constructor cannot be overridden.
+  Graphene(device_vars&, bool build_coordinates);
+
+public:
+
   void print_hamiltonian();
   virtual r_type Hamiltonian_size(){ return ( H_.innerSize() + H_.nonZeros() + H_.outerSize() ) * sizeof(r_type); };
   

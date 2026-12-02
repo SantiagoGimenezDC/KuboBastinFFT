@@ -133,9 +133,10 @@ class Graphene_KaneMele: public Graphene{
     virtual void projector(type* );
     void project(type* );
     virtual void J (type*, type*, int);
-    void J (type*, type*, int, int);
+    void J (type*, type*, int, size_t);
 
     virtual void build_Hamiltonian(){};
+    virtual void setup_velOp(){};   // velocities are applied on the fly; the sparse vx_ of Graphene is not used
     virtual r_type Hamiltonian_size(){
       if(k_space_){
 	if(this->parameters().dis_str_ != 0.0)

@@ -98,11 +98,11 @@ KPM_base::~KPM_base(){
   delete vec_base_;
 }
 
-type cdot(type* vec_1, type* vec_2, int D){
+type cdot(type* vec_1, type* vec_2, size_t D){
   type result = 0;
   
   //#pragma omp parallel for
-  for(int i = 0; i<D; i++)
+  for(size_t i = 0; i<D; i++)
     result += conj(vec_1[i]) * vec_2[i];
   
   return result;
@@ -148,7 +148,7 @@ void KPM_base::compute(){
 
   //This should just be initialization of the CAP object
   //-------------------This shouldnt be heeere--------------//
-  int DIM    = device().parameters().DIM_,
+  size_t DIM    = device().parameters().DIM_,
     SUBDIM    = device().parameters().SUBDIM_;
 
   r_type a       = parameters_.a_,
@@ -181,16 +181,8 @@ void KPM_base::compute(){
   
   for(int d = 1; d <= D; d++){
 
-    if(device_.parameters().dis_str_ != 0.0){
-      int subdim = device_.parameters().SUBDIM_; //Jesus stop all this hacking plz
-      if( dynamic_cast<Graphene_KaneMele*>(&device_) )
-        device_.parameters().SUBDIM_=device_.parameters().DIS_DIM_;
-
-      device_.update_dis( dmp_op_);
-
-      if(dynamic_cast<Graphene_KaneMele*>(&device_) ) //god forbid
-        device_.parameters().SUBDIM_=subdim;
-    }
+    if(device_.parameters().dis_str_ != 0.0)
+      device_.update_dis( dmp_op_);   // Graphene_KaneMele fills one value per atom of the lattice
 
 
     

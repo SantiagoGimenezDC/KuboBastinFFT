@@ -15,7 +15,7 @@ void generate_vec(int C, int W, int LE, type rand_vec[], int seed, int r){
   std::uniform_int_distribution<> dis(0, SUBDIM);
   int random_site=dis(gen);
 
-  for(int m=0; m < DIM; m++)
+  for(size_t m=0; m < DIM; m++)
     rand_vec[m] = 0;
   
   rand_vec[random_site+C*W] = DIM * 1.0;
@@ -32,7 +32,7 @@ void generate_vec_im(int C, int W, int LE, std::complex<r_type> rand_vec[], int 
   gen.seed(seed+r);
   std::uniform_int_distribution<> dis(0, SUBDIM);
 
-  for(int m=0; m < DIM; m++)
+  for(size_t m=0; m < DIM; m++)
     rand_vec[m] = 0;
 
 
@@ -50,10 +50,10 @@ void generate_vec_im(int C, int W, int LE, std::complex<r_type> rand_vec[], int 
 
 void Complex_Phase_real::generate_vec_im( std::complex<r_type> rand_vec[], int ){
 
-  int SUBDIM = this->parameters().SUBDIM_;
+  const size_t SUBDIM = this->parameters().SUBDIM_;
 
 
-  for( int j = 0; j <  SUBDIM; j++ )
+  for( size_t j = 0; j <  SUBDIM; j++ )
     rand_vec [j] = (2.0*this->rng().get() - 1.)*sqrt(3.0);/// sqrt(double(SUBDIM));   
   
 }
@@ -61,10 +61,10 @@ void Complex_Phase_real::generate_vec_im( std::complex<r_type> rand_vec[], int )
 
 void Complex_Phase_real::generate_vec_re( r_type rand_vec[], int ){
 
-  int SUBDIM = this->parameters().SUBDIM_;
+  const size_t SUBDIM = this->parameters().SUBDIM_;
 
 
-  for( int j = 0; j <  SUBDIM; j++ )
+  for( size_t j = 0; j <  SUBDIM; j++ )
     rand_vec [j] = (2.0*this->rng().get() - 1.)*sqrt(3.0); /// sqrt(double(SUBDIM));   
   
 }
@@ -75,10 +75,10 @@ void Complex_Phase_real::generate_vec_re( r_type rand_vec[], int ){
 
 void Complex_Phase::generate_vec_im( std::complex<r_type> rand_vec[], int ){
 
-  int SUBDIM = this->parameters().SUBDIM_;
+  const size_t SUBDIM = this->parameters().SUBDIM_;
 
 
-  for( int j = 0; j <  SUBDIM; j++ ){
+  for( size_t j = 0; j <  SUBDIM; j++ ){
     double phase = 2.0 * M_PI * this->rng().get() ;
     rand_vec [j] = std::polar( 1.0, phase );// / sqrt(double(SUBDIM));
   }
@@ -87,10 +87,10 @@ void Complex_Phase::generate_vec_im( std::complex<r_type> rand_vec[], int ){
 
 void Complex_Phase::generate_vec_re( r_type rand_vec[], int ){
 
-  int SUBDIM = this->parameters().SUBDIM_;
+  const size_t SUBDIM = this->parameters().SUBDIM_;
 
   
-  for( int j = 0; j <  SUBDIM; j++ )
+  for( size_t j = 0; j <  SUBDIM; j++ )
     rand_vec [j] = (2.0*this->rng().get() - 1.)*sqrt(3.0);/// sqrt(double(SUBDIM));   
   
 }
@@ -104,15 +104,15 @@ void Complex_Phase::generate_vec_re( r_type rand_vec[], int ){
 
 void Direct::generate_vec_im( std::complex<r_type> rand_vec[], int ){
 
-  int DIM = this->parameters().DIM_,
+  const size_t DIM = this->parameters().DIM_,
     SUBDIM = this->parameters().SUBDIM_;
 
 
 #pragma omp parallel for
-  for(int m=0; m < DIM; m++)
+  for(size_t m=0; m < DIM; m++)
     rand_vec[m] = 0;
 
-  int random_site = SUBDIM * this->rng().get();
+  size_t random_site = SUBDIM * this->rng().get();
   
   rand_vec[random_site] = SUBDIM * 1.0;
   
@@ -122,15 +122,15 @@ void Direct::generate_vec_im( std::complex<r_type> rand_vec[], int ){
 
 void Direct::generate_vec_re( r_type rand_vec[], int ){
 
-  int DIM    = this->parameters().DIM_,
+  const size_t DIM    = this->parameters().DIM_,
     SUBDIM = this->parameters().SUBDIM_    ;
 
 
 #pragma omp parallel for
-  for(int m=0; m < DIM; m++)
+  for(size_t m=0; m < DIM; m++)
     rand_vec[m] = 0;
 
-  int random_site = SUBDIM * this->rng().get();
+  size_t random_site = SUBDIM * this->rng().get();
   
   rand_vec[random_site] = SUBDIM * 1.0;
   
@@ -143,11 +143,11 @@ void Direct::generate_vec_re( r_type rand_vec[], int ){
 
 void FullTrace::generate_vec_im( std::complex<r_type> rand_vec[], int r){
 
-  int DIM = this->parameters().DIM_,
+  const size_t DIM = this->parameters().DIM_,
     SUBDIM = this->parameters().SUBDIM_    ;
   
 #pragma omp parallel for
-  for(int m=0; m < DIM; m++)
+  for(size_t m=0; m < DIM; m++)
     rand_vec[m] = 0;
 
 
@@ -159,13 +159,13 @@ void FullTrace::generate_vec_im( std::complex<r_type> rand_vec[], int r){
 
 void FullTrace::generate_vec_re( r_type rand_vec[], int r){
 
-  int DIM = this->parameters().DIM_,
+  const size_t DIM = this->parameters().DIM_,
     SUBDIM = this->parameters().SUBDIM_    ;
 
 
   
 #pragma omp parallel for
-  for(int m=0; m < DIM; m++)
+  for(size_t m=0; m < DIM; m++)
     rand_vec[m] = 0;
 
 

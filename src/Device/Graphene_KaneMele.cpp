@@ -12,7 +12,7 @@
 
 
 Graphene_KaneMele::Graphene_KaneMele(int is_k_space, r_type range, r_type stgr_str, r_type m_str, r_type rashba_str, r_type KM_str, r_type HLD_str, device_vars& parameters):
-  Graphene(parameters), stgr_str_(stgr_str), m_str_(m_str), rashba_str_(rashba_str), KM_str_(KM_str){
+  Graphene(parameters, false), stgr_str_(stgr_str), m_str_(m_str), rashba_str_(rashba_str), KM_str_(KM_str){
     
   this->parameters().DIM_*=4;
   this->parameters().SUBDIM_*=4;
@@ -704,9 +704,9 @@ void Graphene_KaneMele::J (type* ket, type* p_ket, int dir){
 
 // Spin operator (sx, sy, sz for dir 0, 1, 2) on each site; size is the vector length.
 // It acts the same way on real-space and window vectors (4 orbitals per site or k-point).
-void Graphene_KaneMele::J (type* ket, type* p_ket, int dir, int size){
+void Graphene_KaneMele::J (type* ket, type* p_ket, int dir, size_t size){
 
-  int SUBDIM = size;
+  const size_t SUBDIM = size;
   
 
   
@@ -730,7 +730,7 @@ void Graphene_KaneMele::J (type* ket, type* p_ket, int dir, int size){
 
 
 #pragma omp parallel for 
- for(int i=0; i<SUBDIM/4; i++){
+ for(size_t i=0; i<SUBDIM/4; i++){
     
      eig_ket.segment(4*i,2)   =  chosen_dir * eig_p_ket.segment(4*i,2);
      eig_ket.segment(4*i+2,2) =  chosen_dir * eig_p_ket.segment(4*i+2,2);
@@ -858,7 +858,7 @@ void Graphene_KaneMele::rearrange_initial_vec(type* r_vec){ prepare_random_vecto
 
 void Graphene_KaneMele::Uk_ket ( type* ket, type* p_ket){
 
-  int W = parameters().W_,
+  size_t W = parameters().W_,
     Le = parameters().LE_,
     SUBDIM = parameters().SUBDIM_;
 
@@ -867,8 +867,8 @@ void Graphene_KaneMele::Uk_ket ( type* ket, type* p_ket){
 
 
   #pragma omp parallel for
-  for(int j=0; j<Le; j++)
-    for(int i=0; i<W; i++)
+  for(size_t j=0; j<Le; j++)
+    for(size_t i=0; i<W; i++)
       eig_ket.segment( ( i + j * W ) * 4, 4 ) =  U_k_.block( 0, ( i + j * W ) * 4, 4, 4 )    *   eig_p_ket.segment( ( i + j * W ) * 4, 4 );
     
 };
@@ -972,60 +972,39 @@ void Graphene_KaneMele::print_hamiltonian(){
 
 
 
+// Zeroes components of ket according to projector_option_ (0: nothing). Same results as the previous
+// version, without building a DIM x DIM sparse matrix (whose int indices overflow on large lattices).
+// Note: options 3 and 4 zero (roughly) the first half of the vector, not one sublattice per cell.
 void Graphene_KaneMele::projector(type* ket ){
 
-  size_t DIM = parameters().DIM_;
-  Eigen::VectorXcd diag(DIM);
+  const size_t DIM = parameters().DIM_;
+  const int option = parameters().projector_option_;
 
-  int option = parameters().projector_option_;
-  
-  diag.setOnes();
-  //option 0 is no projection
-  
   if( option == 1 )//spin up
+#pragma omp parallel for
     for( size_t i = 0; i < DIM; i++ )
       if( i % 2 == 0 )
-	diag(i)=0;
-  
+	ket[i] = 0.0;
 
   if( option == 2 )//spin down
+#pragma omp parallel for
     for( size_t i = 0; i < DIM; i++ )
       if( (i+1) % 2 == 0 )
-	diag(i)=0;
-
+	ket[i] = 0.0;
 
   if( option == 3 )//A sublattice
     for( size_t i = 0; i < DIM/2; i++ )
       if( i % 2 == 0 ){
-	diag(i) = 0;
-	diag(i+1) = 0;	
+	ket[i] = 0.0;
+	ket[i+1] = 0.0;
       }
-
 
   if( option == 4 )//B sublattice
     for( size_t i = 0; i < DIM/2; i++ )
       if( (i+1) % 2 == 0 ){
-	diag(i) = 0;
-	diag(i+1) = 0;	
+	ket[i] = 0.0;
+	ket[i+1] = 0.0;
       }
-
-
-  Eigen::SparseMatrix<type> sparse_diag_matrix(DIM,DIM);
-
-  sparse_diag_matrix.reserve(Eigen::VectorXi::Constant(DIM, 1));
-
-  for(size_t i = 0; i < size_t( diag.size() ); ++i) 
-    sparse_diag_matrix.insert(i, i) = diag[i];  // Insert element at (i, i)
-  
-
-  
-  sparse_diag_matrix.makeCompressed();
-
-  Eigen::Map<Eigen::VectorXcd> eig_ket(ket,DIM);
-      
-  eig_ket = sparse_diag_matrix * eig_ket;
-
-  
 };  
 
 /*
@@ -1255,7 +1234,7 @@ void Graphene_KaneMele::Hr_ket (r_type a, r_type b, type* ket, type* p_ket){
       eig_ket.segment(n1,4) += H_1.adjoint() * eig_p_ket.segment(n1,4);
 
       
-      int n2 = (  j * W + ( i + 1 ) % W ) * 4;
+      size_t n2 = (  j * W + ( i + 1 ) % W ) * 4;
       eig_ket.segment(n1,4) +=  H_2  * eig_p_ket.segment(n2,4);
       
       n2 = ( ( ( j + 1 ) % Le ) * W + i ) * 4;

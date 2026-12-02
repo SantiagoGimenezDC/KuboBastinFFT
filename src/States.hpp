@@ -337,7 +337,7 @@ private:
   int head_num_ = 0;
 
   type *ket, *p_ket, *pp_ket;
-  int D_;
+  size_t D_;
 
   
 public:
@@ -385,7 +385,7 @@ public:
   
   void reset( type* init_state ){
 
-    for(int i=0;i<D_;i++)
+    for(size_t i=0;i<D_;i++)
       pp_ket[i] = init_state[i];
     
     head_num_ = 0;

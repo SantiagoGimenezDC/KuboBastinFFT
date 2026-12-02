@@ -113,8 +113,8 @@ Kubo_solver_FFT::~Kubo_solver_FFT(){
 
 void Kubo_solver_FFT::allocate_memory(){
 
+  const size_t DIM = device_.parameters().DIM_;   // lattice-sized in real-space mode: can exceed the int range
   int M        = parameters_.M_,
-      DIM      = device_.parameters().DIM_,
       SUBDIM   = stored_dim(),
       num_p    = parameters_.num_p_,
       SEC_SIZE = SUBDIM / parameters_.num_parts_ + SUBDIM % parameters_.num_parts_;  // the last section also holds the remainder
@@ -123,7 +123,7 @@ void Kubo_solver_FFT::allocate_memory(){
 
 
   r_type buffer_mem    = r_type( 2 * r_type(M) * r_type(SEC_SIZE) * sizeof(type) ) / r_type( 1E9 ),
-         recursion_mem = r_type( ( 5 * DIM + 1 * SUBDIM ) * sizeof(type) )/ r_type( 1E9 ),
+         recursion_mem = r_type( ( 5.0 * r_type(DIM) + 1.0 * r_type(SUBDIM) ) * sizeof(type) )/ r_type( 1E9 ),
          FFT_mem       = 0.0,
          Ham_mem = device_.Hamiltonian_size() / r_type( 1E9 ), //the 2 is because of the vel operator
          Total = 0.0;
@@ -181,7 +181,7 @@ void Kubo_solver_FFT::allocate_memory(){
 
   
 #pragma omp parallel for	
-  for(int k=0; k < DIM; k++){
+  for(size_t k=0; k < DIM; k++){
     //dmp_op_   [k] = 1.0;
     rand_vec_ [k] = 0.0;
   }
